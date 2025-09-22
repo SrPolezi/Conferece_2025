@@ -1,0 +1,94 @@
+unit DAO.Products;
+
+interface
+
+uses
+  DTO.Product, Model.Product, SrliteORM.Interfaces, System.Generics.Collections;
+
+type
+  TProductsDAO = class
+  private
+    FTable: TProductTable;
+    FDAO  : IControllerSrLiteORM<TProductTable>;
+  public
+    constructor Create(AProduct: TProduct);
+
+    function ProductAlreadyExists: Boolean;
+
+    function GetProducts: TObjectList<TProductTable>;
+    function GetProductById: TProductTable;
+
+    procedure Insert;
+    procedure Update;
+  end;
+
+implementation
+
+uses DmConection, Controller.SrLiteORM, System.SysUtils;
+
+{ TProductsDAO }
+
+constructor TProductsDAO.Create(AProduct: TProduct);
+begin
+  FDAO   := TControllerSrLiteORM<TProductTable>.New(DmConn.FdConn);
+  FTable := TProductTable.Create;
+
+  FTable.Assign(AProduct);
+end;
+
+function TProductsDAO.ProductAlreadyExists: Boolean;
+var xList: TObjectList<TProductTable>;
+begin
+  Result := False;
+
+  xList := FDAO.SQL
+               .DML
+               .Select
+               .Where(Format('Description = %s', [QuotedStr(FTable.Description)]))
+               .OrderBy('Id')
+               .EndList;
+  try
+      for var xItem in xList do
+      begin
+          Result := xList.First.Id > 0;
+
+          if Result then
+              FTable.Id := xList.First.Id;
+      end;
+
+  finally
+      FreeAndNil(xList);
+  end;
+end;
+
+function TProductsDAO.GetProductById: TProductTable;
+begin
+  Result := TProductTable.Create;
+
+  var xList : TObjectList<TProductTable> := FDAO.SQL
+                                                .DML
+                                                .Select
+                                                .Where(Format('Id = %s', [IntToStr(FTable.Id)]))
+                                                .OrderBy('Id')
+                                                .EndList;
+end;
+
+function TProductsDAO.GetProducts: TObjectList<TProductTable>;
+begin
+  Result := FDAO.SQL
+                .DML
+                .OrderBy('Id')
+                .EndList;
+end;
+
+procedure TProductsDAO.Insert;
+begin
+  FDAO.SQL.DML.Insert(FTable);
+end;
+
+procedure TProductsDAO.Update;
+begin
+  FDAO.SQL.DML.Update(FTable);
+end;
+
+end.

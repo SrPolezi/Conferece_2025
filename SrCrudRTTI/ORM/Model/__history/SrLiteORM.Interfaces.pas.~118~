@@ -1,0 +1,89 @@
+unit SrLiteORM.Interfaces;
+
+interface
+
+uses
+  FireDAC.Comp.Client, System.Generics.Collections;
+
+type
+  ISQLTable<T: class> = interface
+    ['{66840727-785A-4CF7-83DA-63AE43CF9F11}']
+    function CreateTable: ISQLTable<T>;
+    function Drop: ISQLTable<T>;
+  end;
+
+  ISQLAlter<T: class> = interface
+    ['{4AC0DD3B-944E-4E10-9A01-C1ACA2E717F3}']
+    function AddColumn(AField: string; AType: TTypeKind): ISQLAlter<T>;
+    function DropColumn(AField: string): ISQLAlter<T>;
+  end;
+
+  IDDL<T: class> = interface
+    ['{D40E708D-ACAC-467E-93D0-484B8FA7B5C3}']
+    function Table: ISQLTable<T>;
+    function Alter: ISQLAlter<T>;
+  end;
+
+  IWrapCollection<U> = interface
+    ['{856192C7-8F0C-432C-8451-A06B27D364FB}']
+    function GetCollection: U;
+
+    function Clear: IWrapCollection<U>;
+    function WrapCollection(ACollection: U): IWrapCollection<U>;
+
+    property Collection: U read GetCollection;
+  end;
+
+  IDML<T: class> = interface
+    ['{C1ACF6A1-5094-4E62-8C38-86C3BC172618}']
+
+    function Select: IDML<T>;
+    function Delete: IDML<T>; overload;
+
+    function Fields(const AFields: string = ''): IDML<T>;
+    function Join(const AJoin: string): IDML<T>;
+    function Where(const AWhere: string): IDML<T>;
+    function OrderBy(const AOrderBy: string): IDML<T>;
+
+    function &EndList: TObjectList<T>;
+    procedure &End(AList: TObjectList<T>); overload;
+    procedure &End; overload;
+
+    procedure Dictionary(ADict: TObject);
+    procedure ObjectList(AObjList: TObject);
+
+    function Insert(AObj: T): IDML<T>;
+    function Update(AObj: T): IDML<T>;
+    function Delete(AObj: T): IDML<T>; overload;
+  end;
+
+  ISQL<T: class> = interface
+    ['{3C9D843C-9B79-400F-AAB6-DF05D516AD30}']
+    function DDL: IDDL<T>;
+    function DML: IDML<T>;
+  end;
+
+  IControllerSrLiteORM<T: class> = interface
+    ['{42C4E98A-29D8-4B65-B2D8-52FAB7E2BB10}']
+    function SQL: ISQL<T>;
+  end;
+
+  IDAO<T: class> = interface
+    ['{11E4C87F-BE23-42C1-9C2E-5AA1258E2573}']
+    function CreateTable: IDAO<T>;
+    function Drop: IDAO<T>;
+
+    function AddColumn(AField: string; AType: TTypeKind): IDAO<T>;
+    function DropColumn(AField: string): IDAO<T>;
+
+    function Select(const ASQL: string; AList: TObjectList<T> = nil): TObjectList<T>;
+    function Delete(const ASQL: string): TObjectList<T>; overload;
+
+    procedure Insert(AObj: T);
+    procedure Update(AObj: T);
+    procedure Delete(AObj: T); overload;
+  end;
+
+implementation
+
+end.

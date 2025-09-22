@@ -1,0 +1,54 @@
+unit Controller.Popup;
+
+interface
+
+uses
+  System.Generics.Collections, FMX.Layouts, Frame.Popup;
+
+type
+  EPopupType = ETypePopup;
+  EDefaultMessages = (mSave);
+
+  TControllerPopup = class sealed
+  private
+    FPopup: TFrPopupMessages;
+    FOwner: TLayout;
+  public
+    constructor Create(AOwner: TLayout);
+
+    procedure CreatePopup(AType: EPopupType; AMessage: string);
+  end;
+
+  function GetDefaultMessages(AType: EDefaultMessages): string;
+
+  var Popup: TControllerPopup;
+
+implementation
+
+uses
+  System.SysUtils;
+
+{ TControllerPopup }
+
+constructor TControllerPopup.Create(AOwner: TLayout);
+begin
+  FOwner := AOwner;
+end;
+
+procedure TControllerPopup.CreatePopup(AType: EPopupType; AMessage: string);
+begin
+  FPopup          := TFrPopupMessages.Create(FOwner);
+
+  FPopup.Parent   := FOwner;
+  FPopup.Title    := AMessage;
+  FPopup.TypePopup:= AType;
+end;
+
+function GetDefaultMessages(AType: EDefaultMessages): string;
+begin
+  case AType of
+    mSave: ;
+  end;
+end;
+
+end.

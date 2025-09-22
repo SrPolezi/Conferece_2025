@@ -1,0 +1,94 @@
+unit SrLiteORM.Attributes;
+
+interface
+
+type
+  TTable = class(TCustomAttribute)
+  private
+    FName: string;
+    FDefaultFields: Boolean;
+  public
+    property Name: string read FName write FName;
+    property DefaultFields: Boolean read FDefaultFields write FDefaultFields;
+
+    constructor Create(AName: string; ADefaultFields: Boolean = False);
+  end;
+
+  TField = class(TCustomAttribute)
+  private
+    FName: string;
+  public
+    property Name: string read FName write FName;
+
+    constructor Create(AName: string);
+  end;
+
+  PK = class(TCustomAttribute)
+  end;
+
+  FK = class(TCustomAttribute)
+  private
+    FTable: string;
+    FField: string;
+  public
+    property Table: string read FTable write FTable;
+    property Field: string read FField write FField;
+
+    constructor Create(ATable, AField: string);
+  end;
+
+  AutoInc = class(TCustomAttribute)
+  end;
+
+  NotNull = class(TCustomAttribute)
+  end;
+
+  Ignore = class(TCustomAttribute)
+  end;
+
+  TBindField = class(TCustomAttribute)
+  private
+    FName: string;
+  public
+    property Name  : string  read FName   write FName;
+    property IsBase: boolean read FIsBase write FIsBase;
+
+    constructor Create(AName: string);
+  end;
+
+  TBindFieldFrame = class(TCustomAttribute)
+  end;
+
+implementation
+
+{ TTableName }
+
+constructor TTable.Create(AName: string; ADefaultFields: Boolean);
+begin
+  FName         := AName;
+  FDefaultFields:= ADefaultFields;
+end;
+
+{ TField }
+
+constructor TField.Create(AName: string);
+begin
+  FName := AName;
+end;
+
+{ FK }
+
+constructor FK.Create(ATable, AField: string);
+begin
+  FTable := ATable;
+  FField := AField;
+end;
+
+{ TBindField }
+
+constructor TBindField.Create(AName: string);
+begin
+  FName := AName;
+end;
+
+end.

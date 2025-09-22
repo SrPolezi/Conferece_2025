@@ -1,0 +1,19 @@
+unit Model.Tables.Interfaces;
+
+interface
+
+type
+  IControllerTables = interface
+    ['{0CE0A88D-B6E9-488B-9149-4FF17B42F272}']
+
+    function PopulateTables: IControllerTables;
+  end;
+
+  ITable = interface
+    ['{9639FE20-21B1-4845-A893-5BB6711BEB0F}']
+
+  end;
+
+implementation
+
+end.

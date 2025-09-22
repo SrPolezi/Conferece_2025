@@ -1,0 +1,13 @@
+unit Model.Products.Interfaces;
+
+interface
+
+type
+  IControllerProducts = interface
+    ['{23C29DD7-E2C5-491C-AB49-E6BED69F105B}']
+
+  end;
+
+implementation
+
+end.

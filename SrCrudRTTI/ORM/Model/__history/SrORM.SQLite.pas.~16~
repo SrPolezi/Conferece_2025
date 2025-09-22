@@ -1,0 +1,64 @@
+unit SrORM.SQLite;
+
+interface
+
+uses
+  SrORM.Data.Interfaces, System.Generics.Collections;
+
+type
+  ISrORMSQlite = interface
+    ['{A0009E20-CCC7-463F-B669-DADDBCD21C96}']
+
+  end;
+
+  TSrORMSQlite = class sealed(TInterfacedObject, ISrORMSQlite)
+  private
+    [Weak] FTableData: ITableData;
+    [Weak] FFieldsData: TList<IFieldData>;
+  public
+    class function New(ATableData: ITableData; AFieldsData: TList<IFieldData>): ISrORMSQlite;
+    constructor Create(ATableData: ITableData; AFieldsData: TList<IFieldData>);
+
+    function ReturnFieldDBType(ATypeKind: TTypeKind): string;
+
+    function SQLTableExists: string;
+    function SQLCreateTable: string;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, SrORM.Consts;
+
+{ TSrORMSQlite }
+
+class function TSrORMSQlite.New(ATableData: ITableData;
+  AFieldsData: TList<IFieldData>): ISrORMSQlite;
+begin
+  Result := Self.Create(ATableData, AFieldsData);
+end;
+
+constructor TSrORMSQlite.Create(ATableData: ITableData; AFieldsData: TList<IFieldData>);
+begin
+  FTableData := ATableData;
+  FFieldsData:= AFieldsData;
+end;
+
+function TSrORMSQlite.ReturnFieldDBType(ATypeKind: TTypeKind): string;
+begin
+  case ATypeKind of
+    tkInteger,
+    tkEnumeration, tkInt64: Result := ' INTEGER ';
+    tkFloat               : Result := ' REAL ';
+    tkString, tkLString,
+    tkWString, tkUString,
+    tkChar, tkWChar       : Result := ' TEXT ';
+  end;
+end;
+
+function TSrORMSQlite.SQLTableExists: string;
+begin
+  Result := Format(cTABLEEXISTS, [FTableData.Name]);
+end;
+
+end.

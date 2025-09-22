@@ -1,0 +1,50 @@
+unit SrORM.DDL.Alter;
+
+interface
+
+uses
+  SrORM.Interfaces, FireDAC.Comp.Client;
+
+type
+  TSQLAlter<T: class, constructor> = class(TInterfacedObject, ISQLAlter<T>)
+  private
+    FDAO: IDAO<T>;
+  public
+    class function New(const AConnection: TFDConnection): ISQLAlter<T>;
+    constructor Create(const AConnection: TFDConnection);
+
+    function AddColumn(AField: string; AType: TTypeKind): ISQLAlter<T>;
+    function DropColumn(AField: string): ISQLAlter<T>;
+  end;
+
+implementation
+
+uses DAO.SrORM;
+
+{ TSQLAlter<T> }
+
+class function TSQLAlter<T>.New(const AConnection: TFDConnection): ISQLAlter<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TSQLAlter<T>.Create(const AConnection: TFDConnection);
+begin
+  FDAO := TDAOSrORM<T>.New(AConnection);
+end;
+
+function TSQLAlter<T>.AddColumn(AField: string; AType: TTypeKind): ISQLAlter<T>;
+begin
+  FDAO.AddColumn(AField, AType);
+
+  Result := Self;
+end;
+
+function TSQLAlter<T>.DropColumn(AField: string): ISQLAlter<T>;
+begin
+  FDAO.DropColumn(AField);
+
+  Result := Self;
+end;
+
+end.

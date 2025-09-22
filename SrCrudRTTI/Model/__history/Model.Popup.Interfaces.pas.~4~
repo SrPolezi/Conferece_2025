@@ -1,0 +1,21 @@
+unit Model.Popup.Interfaces;
+
+interface
+
+type
+  IObserverPopup = interface
+    ['{0C1453D9-6FE9-4359-9608-B66C1DA58536}']
+    procedure FreePopup;
+  end;
+
+  IControllerPopup = interface
+    ['{C0EC26A4-6E8A-4271-94C5-749F77B10FC2}']
+
+    procedure AddObserverToList(AObserver: IObserverPopup);
+    procedure RemoveObserverToList(AObserver: IObserverPopup);
+    procedure Notify;
+  end;
+
+implementation
+
+end.

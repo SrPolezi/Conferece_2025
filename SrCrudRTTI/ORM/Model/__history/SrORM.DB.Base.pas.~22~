@@ -1,0 +1,54 @@
+unit SrORM.DB.Base;
+
+interface
+
+uses
+  SrORM.Data.Interfaces, System.Generics.Collections;
+
+type
+  TSrORMDBBase = class
+  protected
+    function ReturnFieldDBType(ATypeKind: TTypeKind): string; virtual; abstract;
+
+    function SQLTableExists(ATableData: ITableData): string; virtual; abstract;
+    function SQLCreateTable(ATableData: ITableData; AFieldsData: TList<IFieldData>): string; virtual;
+    function CreateFksFields(ATableData: ITableData; AFieldsData: TList<IFieldData>): string; virtual; abstract;
+  end;
+
+implementation
+
+uses
+  SrORM.DB.Consts, System.SysUtils;
+
+{ TSrORMDBBase }
+
+function TSrORMDBBase.SQLCreateTable(ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+var xSQL, xSQLFields: string;
+begin
+  for var I := 0 to Pred(AFieldsData.Count) do
+  begin
+    xSQLFields := xSQLFields + AFieldsData[I].Name + ' ' + ReturnFieldDBType(AFieldsData[I].TType);
+
+    if AFieldsData[I].PK then
+        xSQLFields := xSQLFields + cPK;
+
+    if AFieldsData[I].AutoInc then
+        xSQLFields := xSQLFields + cAutoInc;
+
+    if AFieldsData[I].NotNull then
+        xSQLFields := xSQLFields + cNotNull;
+
+    if I < Pred(AFieldsData.Count) then
+        xSQLFields := xSQLFields + ', ';
+  end;
+
+  xSQLFields := Concat(xSQLFields, cSeparator);
+  xSQLFields := Concat(xSQLFields, CreateFksFields(ATableData, AFieldsData));
+  xSQLFields := xSQLFields.Replace(cSeparator, EmptyStr);
+
+  xSQL       := Concat(xSQL, xSQLFields);
+
+  Result := Format(cCREATETABLE, [ATableData.Name, xSQL]);
+end;
+
+end.

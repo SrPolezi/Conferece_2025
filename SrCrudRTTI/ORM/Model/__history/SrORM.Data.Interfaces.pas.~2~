@@ -1,0 +1,83 @@
+unit SrORM.Data.Interfaces;
+
+interface
+
+type
+  ITableData = interface
+    ['{3BB28350-6B29-49E9-B709-4AEE55868C01}']
+    function GetName: string;
+    function GetDefaultFields: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetDefaultFields(const Value: Boolean);
+
+    property Name         : string  read GetName          write SetName;
+    property DefaultFields: Boolean read GetDefaultFields write SetDefaultFields;
+  end;
+
+  IFKData = interface
+    ['{D3D8FFEF-3FEF-4266-8550-6CF86709FF91}']
+    function GetTableName: string;
+    function GetField: string;
+
+    procedure SetTableName(const Value: string);
+    procedure SetField(const Value: string);
+
+    property TableName: string read GetTableName write SetTableName;
+    property Field    : string read GetField     write SetField;
+  end;
+
+  IFieldData = interface
+    ['{F9E95C87-57CA-4738-85C1-9BC2AF737E0C}']
+    function GetName: string;
+    function GetTType: TTypeKind;
+    function GetPK: Boolean;
+    function GetFK: IFKData;
+    function GetAutoInc: Boolean;
+    function GetNotNull: Boolean;
+    function GetIgnore: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: TTypeKind);
+    procedure SetPK(const Value: Boolean);
+    procedure SetFK(const Value: IFKData);
+    procedure SetAutoInc(const Value: Boolean);
+    procedure SetNotNull(const Value: Boolean);
+    procedure SetIgnore(const Value: Boolean);
+
+    property Name   : string    read GetName    write SetName;
+    property TType  : TTypeKind read GetTType   write SetTType;
+    property PK     : Boolean   read GetPK      write SetPK;
+    property FK     : IFKData   read GetFK      write SetFK;
+    property AutoInc: Boolean   read GetAutoInc write SetAutoInc;
+    property NotNull: Boolean   read GetNotNull write SetNotNull;
+    property Ignore : Boolean   read GetIgnore  write SetIgnore;
+  end;
+
+  IPragmaTableData = interface
+    ['{900905A3-D05E-4FC5-8268-001E19380F0F}']
+    function GetCid: Integer;
+    function GetName: string;
+    function GetTType: string;
+    function GetNotNull: Boolean;
+    function Getdflt_value: Double;
+    function GetPK: Integer;
+
+    procedure SetCid(const Value: Integer);
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: string);
+    procedure SetNotNull(const Value: Boolean);
+    procedure Setdflt_value(const Value: Double);
+    procedure SetPK(const Value: Integer);
+
+    property Cid       : Integer read GetCid        write SetCid;
+    property Name      : string  read GetName       write SetName;
+    property TType     : string  read GetTType      write SetTType;
+    property NotNull   : Boolean read GetNotNull    write SetNotNull;
+    property dflt_value: Double  read Getdflt_value write Setdflt_value;
+    property PK        : Integer read GetPK         write SetPK;
+  end;
+
+implementation
+
+end.

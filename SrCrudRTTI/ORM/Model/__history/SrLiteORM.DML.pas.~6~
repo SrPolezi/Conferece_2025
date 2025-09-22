@@ -1,0 +1,207 @@
+unit SrLiteORM.DML;
+
+interface
+
+uses
+  FireDAC.Comp.Client, SrLiteORM.Interfaces, Generics.Collections;
+
+type
+  TypeSQL = (tsqlSELECT, tsqlDELETE);
+
+  TDMLSrLiteORM<T: class, constructor> = class(TInterfacedObject, IDML<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+
+    FComand: TypeSQL;
+    FFields,
+    FJoins,
+    FWhere,
+    FOrderBy: string;
+
+    function ExecComand(const ASQL: string; AList: TObjectList<T> = nil): TObjectList<T>;
+    function GetSQL: string;
+  public
+    class function New(const AConnection: TFDConnection): IDML<T>;
+    constructor Create(const AConnection: TFDConnection);
+
+    function Select: IDML<T>;
+    function Delete: IDML<T>; overload;
+
+    function Fields(const AFields: string = ''): IDML<T>;
+    function Join(const AJoin: string): IDML<T>;
+    function Where(const AWhere: string): IDML<T>;
+    function OrderBy(const AOrderBy: string): IDML<T>;
+
+    function &EndList: TObjectList<T>;
+    procedure &End(AList: TObjectList<T>); overload;
+    procedure &End; overload;
+
+    procedure Dictionary(ADict: TObject);
+    procedure ObjectList(AObjList: TObject);
+
+    function Insert(AObj: T): IDML<T>;
+    function Update(AObj: T): IDML<T>;
+    function Delete(AObj: T): IDML<T>; overload;
+  end;
+
+implementation
+
+uses DAO.SrLiteORM, System.SysUtils, SrLiteORM.Consts, StrUtils;
+
+{ TDMLSrLiteORM<T> }
+
+class function TDMLSrLiteORM<T>.New(const AConnection: TFDConnection): IDML<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TDMLSrLiteORM<T>.Create(const AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+end;
+
+function TDMLSrLiteORM<T>.ExecComand(const ASQL: string; AList: TObjectList<T>): TObjectList<T>;
+begin
+  Result := nil;
+
+  if not FConnection.InTransaction then
+    FConnection.StartTransaction;
+  try
+    try
+      case FComand of
+          tsqlSELECT:
+              begin
+                  if Assigned(AList) then
+                      TDAOSrLiteORM<T>.New(FConnection).Select(ASQL, AList)
+                  else
+                      Result := TDAOSrLiteORM<T>.New(FConnection).Select(ASQL);
+              end;
+          tsqlDELETE: TDAOSrLiteORM<T>.New(FConnection).Delete(ASQL);
+      end;
+    finally
+      if FConnection.InTransaction then
+        FConnection.Commit;
+    end;
+  except on E: Exception do
+    begin
+      FConnection.Rollback;
+      raise;
+    end;
+  end;
+end;
+
+function TDMLSrLiteORM<T>.Fields(const AFields: string): IDML<T>;
+begin
+  if AFields.IsEmpty then
+      FFields := ' * '
+  else
+      FFields := AFields;
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.Join(const AJoin: string): IDML<T>;
+begin
+  FJoins := AJoin;
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.Where(const AWhere: string): IDML<T>;
+begin
+  FWhere := AWhere;
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.OrderBy(const AOrderBy: string): IDML<T>;
+begin
+  FOrderBy := AOrderBy;
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.Select: IDML<T>;
+begin
+  FComand := tsqlSELECT;
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.Delete: IDML<T>;
+begin
+  FComand := tsqlDELETE;
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.GetSQL: string;
+begin
+  case FComand of
+      tsqlSELECT:
+      begin
+          Result := Format(cSELECT, [IfThen(FFields.IsEmpty, ' * ', FFields),
+                                     ' %s ',
+                                     IfThen(FJoins.IsEmpty, EmptyStr, FJoins),
+                                     IfThen(FWhere.IsEmpty, EmptyStr, cWHERE + FWhere),
+                                     IfThen(FOrderBy.IsEmpty, EmptyStr, cOrderBy + FOrderBy)]);
+      end;
+      tsqlDELETE:
+      begin
+          Result := Format(cDELETE, [' %s ',
+                                     IfThen(FWhere.IsEmpty, EmptyStr, cWHERE + FWhere)]);
+      end
+  else
+      raise Exception.Create('Tipo de comando não definido, por favor verifique!');
+  end;
+end;
+
+function TDMLSrLiteORM<T>.&EndList: TObjectList<T>;
+begin
+  Result := ExecComand(GetSQL);
+end;
+
+procedure TDMLSrLiteORM<T>.&End(AList: TObjectList<T>);
+begin
+  ExecComand(GetSQL, AList);
+end;
+
+procedure TDMLSrLiteORM<T>.ObjectList(AObjList: TObject);
+begin
+  //ExecComand(GetSQL, TWrapCollection<TObjectList<T>>.New.WrapCollection(TObjectList<T>(AObjList)).Collection);
+end;
+
+procedure TDMLSrLiteORM<T>.Dictionary(ADict: TObject);
+begin
+{ TODO 2  -cFeature : Utilizar Dicitionary como base pra todas as
+      listas, mais otimizado e vai ajudar na DAO}
+  //ExecComand(GetSQL, TWrapCollection<ADict.ClassType>>.New.WrapCollection(TObjectList<T>(AObjList)).Collection)
+end;
+
+procedure TDMLSrLiteORM<T>.&End;
+begin
+  ExecComand(GetSQL);
+end;
+
+function TDMLSrLiteORM<T>.Insert(AObj: T): IDML<T>;
+begin
+  TDAOSrLiteORM<T>.New(FConnection).Insert(AObj);
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.Update(AObj: T): IDML<T>;
+begin
+  TDAOSrLiteORM<T>.New(FConnection).Update(AObj);
+
+  Result := Self;
+end;
+
+function TDMLSrLiteORM<T>.Delete(AObj: T): IDML<T>;
+begin
+  TDAOSrLiteORM<T>.New(FConnection).Delete(AObj);
+
+  Result := Self;
+end;
+
+end.

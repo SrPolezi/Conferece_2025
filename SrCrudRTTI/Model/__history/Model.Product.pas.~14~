@@ -1,0 +1,113 @@
+unit Model.Product;
+
+interface
+
+uses Generics.Collections;
+
+type
+  TProduct = class
+  private
+    FId: Integer;
+    FDescription: string;
+    FValue: Currency;
+
+    function GetId: Integer;
+    function GetDescription: string;
+    function GetValue: Currency;
+    procedure SetDescription(const Value: string);
+    procedure SetId(const Value: Integer);
+    procedure SetValue(const Value: Currency);
+  public
+    property Id: Integer         read GetId          write SetId;
+    property Description: string read GetDescription write SetDescription;
+    property Value: Currency     read GetValue       write SetValue;
+
+    function GetProducts: TDictionary<Integer, TProduct>;
+
+    procedure GetProductById;
+    procedure Save;
+  end;
+
+implementation
+
+uses DAO.Products, System.SysUtils;
+
+{ TProduct }
+
+function TProduct.GetId: Integer;
+begin
+  Result := FId;
+end;
+
+function TProduct.GetDescription: string;
+begin
+  Result := FDescription;
+end;
+
+function TProduct.GetValue: Currency;
+begin
+  Result := FValue;
+end;
+
+procedure TProduct.SetId(const Value: Integer);
+begin
+  FId := Value;
+end;
+
+procedure TProduct.SetDescription(const Value: string);
+begin
+  FDescription := Value;
+end;
+
+procedure TProduct.SetValue(const Value: Currency);
+begin
+  FValue := Value;
+end;
+
+function TProduct.GetProducts: TDictionary<Integer, TProduct>;
+begin
+  Result := TDictionary<Integer, TProduct>.Create;
+
+  var xDAO: TProductsDAO := TProductsDAO.Create(Self);
+  try
+      var xList := xDAO.GetProducts;
+
+      for var xProductTable in xList do
+      begin
+          var xProduct := TProduct.Create;
+          xProductTable.Bind(xProduct);
+
+          Result.AddOrSetValue(xProduct.Id, xProduct);
+      end;
+  finally
+      FreeAndNil(xDAO);
+  end;
+end;
+
+procedure TProduct.GetProductById;
+begin
+  var xDAO: TProductsDAO := TProductsDAO.Create(Self);
+  try
+      if xDAO.ProductAlreadyExists then
+          xDAO.Update
+      else
+          xDAO.Insert;
+  finally
+      FreeAndNil(xDAO);
+  end;
+end;
+
+procedure TProduct.Save;
+begin
+  var xDAO: TProductsDAO := TProductsDAO.Create(Self);
+  try
+      if xDAO.ProductAlreadyExists then
+          xDAO.Update
+      else
+          xDAO.Insert;
+  finally
+      FreeAndNil(xDAO);
+  end;
+end;
+
+end.

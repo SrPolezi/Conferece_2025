@@ -1,0 +1,62 @@
+object FrTable: TFrTable
+  Align = Client
+  Size.Width = 90.000000000000000000
+  Size.Height = 90.000000000000000000
+  Size.PlatformDefault = False
+  object recBackground: TRectangle
+    Align = Center
+    Anchors = [akLeft, akTop, akRight, akBottom]
+    Fill.Kind = None
+    Size.Width = 90.000000000000000000
+    Size.Height = 90.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Color = xFF4C4C4C
+    Stroke.Thickness = 1.500000000000000000
+    XRadius = 25.000000000000000000
+    YRadius = 25.000000000000000000
+    OnMouseMove = recBackgroundMouseMove
+    OnMouseLeave = recBackgroundMouseLeave
+    object sklblTitle: TSkLabel
+      Align = Center
+      Anchors = [akLeft, akTop, akRight, akBottom]
+      Size.Width = 71.959999084472660000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      StyledSettings = [Family]
+      TextSettings.Font.Size = 18.000000000000000000
+      TextSettings.Font.Weight = Bold
+      TextSettings.FontColor = xFF4C4C4C
+      Words = <
+        item
+          Text = 'N'#186' Mesa'
+        end>
+    end
+    object sklblStatus: TSkLabel
+      Align = MostBottom
+      Anchors = [akLeft, akTop, akRight, akBottom]
+      Margins.Bottom = 10.000000000000000000
+      Position.Y = 59.000000000000000000
+      Size.Width = 90.000000000000000000
+      Size.Height = 21.000000000000000000
+      Size.PlatformDefault = False
+      StyledSettings = [Family]
+      TextSettings.Font.Size = 16.000000000000000000
+      TextSettings.Font.Weight = Bold
+      TextSettings.FontColor = xFF4C4C4C
+      TextSettings.HorzAlign = Center
+      Words = <
+        item
+          Text = 'Status'
+        end>
+    end
+  end
+  object shTable: TShadowEffect
+    Distance = 3.000000000000000000
+    Direction = 45.000000000000000000
+    Softness = 0.300000011920929000
+    Opacity = 0.600000023841857900
+    ShadowColor = xFF6F6F6F
+    Trigger = 'IsMouseOver=true'
+    Enabled = False
+  end
+end

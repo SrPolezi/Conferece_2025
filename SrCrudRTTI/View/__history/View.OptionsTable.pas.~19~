@@ -1,0 +1,95 @@
+unit View.OptionsTable;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, System.Skia, FMX.Skia, FMX.Layouts,
+  FMX.Effects, FMX.Objects;
+
+type
+  EOption = (oNone, oConsult, oAddItem);
+
+  TFrOptionsTable = class(TForm)
+    recBg: TRectangle;
+    shBg: TShadowEffect;
+    layBtnConsultOrders: TLayout;
+    layAddNewItemToOrder: TLayout;
+    recBtnConsultOrder: TRectangle;
+    sklblTitleBtnConsultOrders: TSkLabel;
+    shBtnConsult: TShadowEffect;
+    recBtnAddNewItemToOrder: TRectangle;
+    sklblTitleBtnAddNewItemToOrder: TSkLabel;
+    shBtnAddNewItemToOrder: TShadowEffect;
+    layTitle: TLayout;
+    sklblTitle: TSkLabel;
+    procedure FormKeyUp(Sender: TObject; var Key: Word; var KeyChar: WideChar; Shift: TShiftState);
+    procedure recBtnConsultOrderClick(Sender: TObject);
+    procedure recBtnAddNewItemToOrderClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  private
+    { Private declarations }
+    FNumberTable: string;
+    FOption: EOption;
+
+    function GetOption: EOption;
+  public
+    { Public declarations }
+    constructor Create(ANumberTable: string);
+
+    property Option: EOption read GetOption;
+  end;
+
+var
+  FrOptionsTable: TFrOptionsTable;
+
+implementation
+
+{$R *.fmx}
+
+{ TFrOptionsTable }
+
+constructor TFrOptionsTable.Create(ANumberTable: string);
+begin
+  FNumberTable := ANumberTable;
+end;
+
+function TFrOptionsTable.GetOption: EOption;
+begin
+  Result := FOption;
+end;
+
+procedure TFrOptionsTable.FormKeyUp(Sender: TObject; var Key: Word; var KeyChar: WideChar;
+  Shift: TShiftState);
+begin
+  case Key of
+      vkF2: recBtnConsultOrderClick(recBtnConsultOrder);
+      vkF3: recBtnAddNewItemToOrderClick(recBtnAddNewItemToOrder);
+  else
+      FOption := oNone;
+  end;
+
+  if Key = vkEscape then
+      Close;
+end;
+
+procedure TFrOptionsTable.FormShow(Sender: TObject);
+begin
+  sklblTitle.Text := Format(sklblTitle.Text, [FNumberTable]);
+end;
+
+procedure TFrOptionsTable.recBtnConsultOrderClick(Sender: TObject);
+begin
+  FOption := oConsult;
+
+  Close;
+end;
+
+procedure TFrOptionsTable.recBtnAddNewItemToOrderClick(Sender: TObject);
+begin
+  FOption := oAddItem;
+
+  Close;
+end;
+
+end.

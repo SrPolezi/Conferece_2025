@@ -1,0 +1,44 @@
+unit SrLiteORM.Consts;
+
+interface
+
+  const cCREATETABLE= ' CREATE TABLE ';
+  const cDROPTABLE  = ' DROP TABLE IF EXISTS ';
+
+  const cALTERTABLE = ' ALTER TABLE ';
+  const cADDCOLUMN  = ' ADD COLUMN ';
+  const cDROPCOLUMN = ' DROP COLUMN ';
+
+  const cPK         = ' PRIMARY KEY ';
+  const cFK         = ' FOREIGN KEY(%s) REFERENCES %s(%s) ';
+  const cAutoInc    = ' AUTOINCREMENT ';
+  const cNotNull    = ' NOT NULL ';
+
+  const cSELECT     = ' SELECT ';
+  const cFROM       = ' FROM ';
+  const cWHERE      = ' WHERE ';
+  const cOrderBy    = ' Order By ';
+
+  const cEQUALS     = ' = ';
+
+  const cINSERT     = ' INSERT INTO %s ';
+  const cVALUES     = ' VALUES ';
+
+  const cUPDATE     = ' UPDATE %s ';
+  const cSET        = ' SET ';
+
+  const cDELETE     = ' DELETE FROM %s ';
+
+
+  cTABLEEXISTS      = '''
+                       SELECT name FROM sqlite_master
+                       WHERE type = 'table' AND name = '%s'
+                      ''';
+
+  cPRAGMAINFOTABLE  = '''
+                      SELECT * FROM PRAGMA_TABLE_INFO( '%s' );
+                      ''';
+
+implementation
+
+end.

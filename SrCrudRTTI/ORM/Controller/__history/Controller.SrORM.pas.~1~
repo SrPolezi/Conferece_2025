@@ -1,0 +1,46 @@
+unit Controller.SrLiteORM;
+
+interface
+
+uses
+  SrLiteORM.Interfaces, FireDAC.Comp.Client;
+
+type
+  TControllerSrLiteORM<T: class, constructor> = class(TInterfacedObject, IControllerSrLiteORM<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+  public
+    class function New(const AConnection: TFDConnection): IControllerSrLiteORM<T>;
+    constructor Create(const AConnection: TFDConnection);
+
+    function DDL: IDDL<T>;
+    function DML: IDML<T>;
+  end;
+
+implementation
+
+uses SrLiteORM.DML, SrLiteORM.DDL;
+
+{ TControllerSrSQLiteORM<T> }
+
+class function TControllerSrLiteORM<T>.New(const AConnection: TFDConnection): IControllerSrLiteORM<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TControllerSrLiteORM<T>.Create(const AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+end;
+
+function TControllerSrLiteORM<T>.DDL: IDDL<T>;
+begin
+  Result := TDDLSrLiteORM<T>.New(FConnection);
+end;
+
+function TControllerSrLiteORM<T>.DML: IDML<T>;
+begin
+  Result := TDMLSrLiteORM<T>.New(FConnection);
+end;
+
+end.

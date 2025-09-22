@@ -1,0 +1,92 @@
+unit DAO.Database;
+
+interface
+
+uses
+  FireDAC.Comp.Client, FireDAC.DApt;
+
+type
+  TDaoDatabase = class
+  private
+    FConnection: TFDConnection;
+  public
+    constructor Create(AConnection: TFDConnection);
+
+    procedure CreateTables;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, Controller.SrORM, DTO.Bills.Payable,
+  System.Generics.Collections;
+
+{ TDaoDatabase }
+
+constructor TDaoDatabase.Create(AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+end;
+
+procedure TDaoDatabase.CreateTables;
+var xBill, xBillSelect: TDTOBillsPayable;
+    xListBillSelect: TObjectList<TDTOBillsPayable>;
+begin
+  try
+    TControllerSrORM<TDTOBillsPayable>.New(FConnection).DDL.CreateTable.AddNewFields;
+
+    xBill       := TDTOBillsPayable.Create;
+    try
+      xBill.Description          := 'Conta à Pagar';
+      xBill.Value                := 99.99;
+      xBill.FixedExpense         := True;
+      xBill.Installments         := True;
+      xBill.NumberOfInstallments := 12;
+      xBill.ActualInstallment    := 3;
+      xBill.Inactive             := False;
+
+      TControllerSrORM<TDTOBillsPayable>.New(FConnection).DML.Insert(xBill);
+      TControllerSrORM<TDTOBillsPayable>.New(FConnection)
+        .DML
+        .Select
+        .Fields
+        .Where(Format(' Id = %s', [IntToStr(xBill.Id)]))
+        .Execute(xBillSelect);
+
+      xBill.Description          := 'Conta à Pagar Atualizada';
+      xBill.Value                := 70.12;
+      xBill.FixedExpense         := True;
+      xBill.Installments         := False;
+      xBill.NumberOfInstallments := 0;
+      xBill.ActualInstallment    := 0;
+      xBill.Inactive             := True;
+
+      TControllerSrORM<TDTOBillsPayable>.New(FConnection).DML.Insert(xBill);
+
+      xBill.Description          := 'Conta à Pagar (Atualizada)';
+      xBill.Value                := 60;
+      xBill.FixedExpense         := True;
+      xBill.Installments         := False;
+      xBill.NumberOfInstallments := 0;
+      xBill.ActualInstallment    := 0;
+      xBill.Inactive             := False;
+
+      TControllerSrORM<TDTOBillsPayable>.New(FConnection).DML.Update(xBill);
+
+      TControllerSrORM<TDTOBillsPayable>.New(FConnection)
+        .DML
+        .Select
+        .Fields
+        .OrderBy(' Id ')
+        .Execute(xListBillSelect);
+    finally
+      FreeAndNil(xBill);
+      FreeAndNil(xBillSelect);
+    end;
+
+  except on E: Exception do
+    raise Exception.Create(E.Message);
+  end;
+end;
+
+end.

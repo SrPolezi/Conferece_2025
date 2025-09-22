@@ -1,0 +1,86 @@
+unit View.Table;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
+  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, System.Skia,
+  FMX.Skia, FMX.Layouts, FMX.Objects, FMX.Effects;
+
+type
+  EStatus = (sDefault, sWainting, sFinalizating);
+
+  TFrTable = class(TFrame)
+    recBackground: TRectangle;
+    sklblTitle: TSkLabel;
+    sklblStatus: TSkLabel;
+    shTable: TShadowEffect;
+  private
+    { Private declarations }
+    FTitle: string;
+    FStatus: EStatus;
+    FOrders: TStringBuilder;
+
+    function GetStatus: EStatus;
+    function GetOrders: TStringBuilder;
+
+    procedure SetStatus(const Value: EStatus);
+    procedure SetTitle(const Value: string);
+  public
+    { Public declarations }
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+
+    property Title : string write SetTitle;
+    property Status: EStatus read GetStatus write SetStatus;
+    property Orders: TStringBuilder read GetOrders;
+  end;
+
+implementation
+
+{$R *.fmx}
+
+{ TFrTable }
+
+constructor TFrTable.Create(AOwner: TComponent);
+begin
+  inherited;
+  FOrders := TStringBuilder.Create;
+end;
+
+destructor TFrTable.Destroy;
+begin
+  if Assigned(FOrders) then
+      FreeAndNil(FOrders);
+  inherited;
+end;
+
+function TFrTable.GetStatus: EStatus;
+begin
+  Result := FStatus;
+end;
+
+function TFrTable.GetOrders: TStringBuilder;
+begin
+  Result := FOrders;
+end;
+
+procedure TFrTable.SetStatus(const Value: EStatus);
+begin
+  FStatus := Value;
+
+  case FStatus of
+      sDefault     : recBackground.Stroke.Color := $FF4C4C4C;
+      sWainting    : recBackground.Stroke.Color := $FFF8D25C;
+      sFinalizating: recBackground.Stroke.Color := $FFF86C5C;
+  end;
+end;
+
+procedure TFrTable.SetTitle(const Value: string);
+begin
+  FTitle := Value;
+
+  sklblTitle.Text := FTitle;
+end;
+
+end.

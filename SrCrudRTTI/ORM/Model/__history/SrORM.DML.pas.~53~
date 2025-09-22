@@ -1,0 +1,113 @@
+unit SrORM.DML;
+
+interface
+
+uses
+  FireDAC.Comp.Client, SrORM.Interfaces, Generics.Collections;
+
+type
+  TDMLSrORM<T: class, constructor> = class(TInterfacedObject, IDML<T>, IEventQuery<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+
+    FComand: EQueryComand;
+
+  public
+    class function New(const AConnection: TFDConnection): IDML<T>;
+    constructor Create(const AConnection: TFDConnection);
+
+    function ExecComand(const ASQL: string; AList: TObjectList<T> = nil): TObjectList<T>;
+
+    procedure ExecuteComand(const ASQL: string; AList: TObjectList<T> = nil); overload;
+    procedure ExecuteComand(const ASQL: string; AObj: T); overload;
+
+    function Select: IQueryBuilder<T>;
+    function Delete: IQueryBuilder<T>; overload;
+
+    function Insert(AObj: T): IDML<T>;
+    function Update(AObj: T): IDML<T>;
+    function Delete(AObj: T): IDML<T>; overload;
+  end;
+
+implementation
+
+uses DAO.SrORM, System.SysUtils, SrORM.Consts, StrUtils,
+  SrORM.DML.QueryBuilder;
+
+{ TDMLSrLiteORM<T> }
+
+class function TDMLSrORM<T>.New(const AConnection: TFDConnection): IDML<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TDMLSrORM<T>.Create(const AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+end;
+
+function TDMLSrORM<T>.ExecComand(const ASQL: string; AList: TObjectList<T>): TObjectList<T>;
+begin
+  Result := nil;
+
+  case FComand of
+    qcSELECT:
+      begin
+        if Assigned(AList) then
+          TDAOSrORM<T>.New(FConnection).Select(ASQL, AList)
+        else
+          TDAOSrORM<T>.New(FConnection).Select(ASQL, Result);
+      end;
+    qcDELETE: TDAOSrORM<T>.New(FConnection).Delete(ASQL);
+  end;
+end;
+
+procedure TDMLSrORM<T>.ExecuteComand(const ASQL: string; AObj: T);
+begin
+
+end;
+
+procedure TDMLSrORM<T>.ExecuteComand(const ASQL: string; AList: TObjectList<T>);
+begin
+  case FComand of
+    qcSELECT: TDAOSrORM<T>.New(FConnection).Select(ASQL, AList);
+    qcDELETE: TDAOSrORM<T>.New(FConnection).Delete(ASQL);
+  end;
+end;
+
+function TDMLSrORM<T>.Select: IQueryBuilder<T>;
+begin
+  FComand := qcSELECT;
+
+  Result := TDMLQueryBuilder<T>.New(FComand, Self);
+end;
+
+function TDMLSrORM<T>.Delete: IQueryBuilder<T>;
+begin
+  FComand := qcDELETE;
+
+  Result := TDMLQueryBuilder<T>.New(FComand, Self);
+end;
+
+function TDMLSrORM<T>.Insert(AObj: T): IDML<T>;
+begin
+  TDAOSrORM<T>.New(FConnection).Insert(AObj);
+
+  Result := Self;
+end;
+
+function TDMLSrORM<T>.Update(AObj: T): IDML<T>;
+begin
+  TDAOSrORM<T>.New(FConnection).Update(AObj);
+
+  Result := Self;
+end;
+
+function TDMLSrORM<T>.Delete(AObj: T): IDML<T>;
+begin
+  TDAOSrORM<T>.New(FConnection).Delete(AObj);
+
+  Result := Self;
+end;
+
+end.

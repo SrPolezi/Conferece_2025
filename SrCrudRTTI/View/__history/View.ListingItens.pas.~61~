@@ -1,0 +1,178 @@
+unit View.ListingItens;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Objects, FMX.Layouts,
+  FMX.Effects, FMX.ListView.Types, FMX.ListView.Appearances, FMX.ListView.Adapters.Base,
+  FMX.ListView, System.Generics.Collections, FMX.SearchBox, System.Skia,
+  FMX.Skia, System.ImageList, FMX.ImgList;
+
+type
+  ETypeListingItens = (tliTest);
+
+  TFrListingItem = class(TForm)
+    recBackground: TRectangle;
+    shBackground: TShadowEffect;
+    layBottomBtnConfirm: TLayout;
+    layBtnConfirm: TLayout;
+    crcBtnConfirm: TCircle;
+    layListView: TLayout;
+    Lv: TListView;
+    SKConfirm: TSkAnimatedImage;
+    shBtnConfirm: TShadowEffect;
+    recBg: TRectangle;
+    imlist: TImageList;
+    procedure crcBtnConfirmClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure crcBtnConfirmMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Single);
+    procedure crcBtnConfirmMouseLeave(Sender: TObject);
+    procedure LvItemClickEx(const Sender: TObject; ItemIndex: Integer; const LocalClickPos: TPointF;
+      const ItemObject: TListItemDrawable);
+  private
+    { Private declarations }
+    FType: ETypeListingItens;
+    FSelectedProducts: TList<Integer>;
+
+    function ListIsEmpty: Boolean;
+
+    procedure Confirm;
+    procedure SetFocusOnSearch;
+
+    procedure PopulateListView;
+    procedure SetEType(const Value: ETypeListingItens);
+    procedure ControlLvCheckbox(const aListItemImage: TListItemImage);
+    function GetSelectedProducts: TList<Integer>;
+  public
+    { Public declarations }
+    property EType: ETypeListingItens write SetEType;
+    property SelectedProducts: TList<Integer> read GetSelectedProducts;
+  end;
+
+
+implementation
+
+uses
+  Model.Helper.ListView;
+
+{$R *.fmx}
+
+procedure TFrListingItem.FormCreate(Sender: TObject);
+begin
+  FSelectedProducts   := TList<Integer>.Create;
+end;
+
+procedure TFrListingItem.FormDestroy(Sender: TObject);
+begin
+  If Assigned(FSelectedProducts) then
+      FreeAndNil(FSelectedProducts);
+end;
+
+function TFrListingItem.ListIsEmpty: Boolean;
+begin
+  case FType of
+      tliTest: Result := True;
+  else
+      Result := False;
+  end;
+end;
+
+procedure TFrListingItem.LvItemClickEx(const Sender: TObject; ItemIndex: Integer;
+  const LocalClickPos: TPointF; const ItemObject: TListItemDrawable);
+begin
+  if ItemObject is TListItemImage then
+  begin
+      if TListItemImage(ItemObject).Name = 'liCheckbox' then
+          ControlLvCheckbox(TListItemImage(ItemObject));
+  end;
+end;
+
+procedure TFrListingItem.ControlLvCheckbox(const aListItemImage: TListItemImage);
+begin
+  case aListItemImage.ImageIndex of
+      TImageIndex(cbUnchecked): aListItemImage.ImageIndex := TImageIndex(cbChecked);
+      TImageIndex(cbChecked)  : aListItemImage.ImageIndex := TImageIndex(cbUnchecked);
+  else
+      aListItemImage.ImageIndex := TImageIndex(cbUnchecked);
+  end;
+end;
+
+procedure TFrListingItem.FormShow(Sender: TObject);
+begin
+  TThread.Queue(nil,
+    procedure
+    begin
+        if not ListIsEmpty then
+            PopulateListView
+        else
+            close;
+
+        SetFocusOnSearch;
+    end);
+end;
+
+function TFrListingItem.GetSelectedProducts: TList<Integer>;
+begin
+  Result := FSelectedProducts;
+end;
+
+procedure TFrListingItem.SetEType(const Value: ETypeListingItens);
+begin
+  FType := Value;
+end;
+
+procedure TFrListingItem.SetFocusOnSearch;
+var I: Integer;
+    xSearch: TSearchBox;
+begin
+  for I := 0 to Pred(Lv.ChildrenCount) do
+  begin
+      if Lv.Children[I] is TSearchBox then
+      begin
+          xSearch := TSearchBox(Lv.Children[I]);
+
+          xSearch.SetFocus;
+      end;
+  end;
+end;
+
+procedure TFrListingItem.crcBtnConfirmMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Single);
+begin
+  SKConfirm.Animation.Enabled := True;
+end;
+
+procedure TFrListingItem.crcBtnConfirmMouseLeave(Sender: TObject);
+begin
+  SKConfirm.Animation.Enabled := False;
+end;
+
+procedure TFrListingItem.crcBtnConfirmClick(Sender: TObject);
+begin
+  Confirm;
+end;
+
+procedure TFrListingItem.PopulateListView;
+begin
+  try
+      case FType of
+          tliTest: {PopolateWithTest};
+      end;
+  except on E: Exception do
+      raise Exception.Create('Erro na listagens dos itens da seleção, mensagem de erro: ' + E.Message);
+  end;
+end;
+
+procedure TFrListingItem.Confirm;
+begin
+  Lv.GetListOfCheckeds(FSelectedProducts);
+
+  if FSelectedProducts.IsEmpty then
+      raise Exception.Create('Por favor selecione um item para adicionar na lista.');
+
+  Close;
+end;
+
+end.

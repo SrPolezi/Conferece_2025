@@ -1,0 +1,62 @@
+unit SrLiteORM.SQLTable;
+
+interface
+
+uses
+  SrLiteORM.Interfaces, FireDAC.Comp.Client;
+
+type
+  TSQLTable<T: class, constructor> = class(TInterfacedObject, ISQLTable<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+
+    FDAO       : IDAO<T>;
+
+    procedure SetConnection(const Value: TFDConnection);
+  public
+    class function New: ISQLTable<T>;
+    constructor Create;
+
+    function CreateTable: ISQLTable<T>;
+    function Drop: ISQLTable<T>;
+
+    property Connection: TFDConnection write SetConnection;
+  end;
+
+implementation
+
+uses
+  DAO.SrLiteORM;
+
+{ TQueryTable<T> }
+
+class function TSQLTable<T>.New: ISQLTable<T>;
+begin
+  Result := Self.Create;
+end;
+
+procedure TSQLTable<T>.SetConnection(const Value: TFDConnection);
+begin
+  FConnection := Value;
+end;
+
+constructor TSQLTable<T>.Create;
+begin
+  FDAO := TDAOSrLiteORM<T>.New;
+end;
+
+function TSQLTable<T>.CreateTable: ISQLTable<T>;
+begin
+  FDAO.CreateTable;
+
+  Result := Self;
+end;
+
+function TSQLTable<T>.Drop: ISQLTable<T>;
+begin
+  FDAO.Drop;
+
+  Result := Self;
+end;
+
+end.

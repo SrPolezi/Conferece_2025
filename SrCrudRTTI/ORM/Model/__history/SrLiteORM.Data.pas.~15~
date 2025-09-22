@@ -1,0 +1,319 @@
+unit SrLiteORM.Data;
+
+interface
+
+uses
+  SrLiteORM.Interfaces;
+
+type
+  TTableData = class(TInterfacedObject, ITableData)
+  strict private
+    FName: string;
+    FDefaultFields: Boolean;
+
+    function GetName: string;
+    function GetDefaultFields: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetDefaultFields(const Value: Boolean);
+  public
+    class function New: ITableData;
+
+    property Name         : string  read GetName          write SetName;
+    property DefaultFields: Boolean read GetDefaultFields write SetDefaultFields;
+  end;
+
+  TFKData = class(TInterfacedObject, IFKData)
+  strict private
+    FTableName: string;
+    FField: string;
+
+    function GetTableName: string;
+    function GetField: string;
+
+    procedure SetTableName(const Value: string);
+    procedure SetField(const Value: string);
+  public
+    class function New: IFKData;
+
+    property TableName: string read GetTableName write SetTableName;
+    property Field    : string read GetField     write SetField;
+  end;
+
+  TFieldData = class(TInterfacedObject, IFieldData)
+  strict private
+    FName: string;
+    FTType: TTypeKind;
+    FPK: Boolean;
+    FFK: IFKData;
+    FAutoInc: Boolean;
+    FNotNull: Boolean;
+    FIgnore: Boolean;
+
+    function GetName: string;
+    function GetTType: TTypeKind;
+    function GetPK: Boolean;
+    function GetFK: IFKData;
+    function GetAutoInc: Boolean;
+    function GetNotNull: Boolean;
+    function GetIgnore: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: TTypeKind);
+    procedure SetPK(const Value: Boolean);
+    procedure SetFK(const Value: IFKData);
+    procedure SetAutoInc(const Value: Boolean);
+    procedure SetNotNull(const Value: Boolean);
+    procedure SetIgnore(const Value: Boolean);
+  public
+    class function New: IFieldData;
+    constructor Create;
+
+    property Name   : string    read GetName    write SetName;
+    property TType  : TTypeKind read GetTType   write SetTType;
+    property PK     : Boolean   read GetPK      write SetPK;
+    property FK     : IFKData   read GetFK      write SetFK;
+    property AutoInc: Boolean   read GetAutoInc write SetAutoInc;
+    property NotNull: Boolean   read GetNotNull write SetNotNull;
+    property Ignore : Boolean   read GetIgnore  write SetIgnore;
+  end;
+
+  TPragma = class(TInterfacedObject, IPragmaTableData)
+  strict private
+    FCid: Integer;
+    FName: string;
+    FTType: string;
+    FNotNull: Boolean;
+    Fdflt_value: Double;
+    FPK: Integer;
+
+    function GetCid: Integer;
+    function GetName: string;
+    function GetTType: string;
+    function GetNotNull: Boolean;
+    function Getdflt_value: Double;
+    function GetPK: Integer;
+
+    procedure SetCid(const Value: Integer);
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: string);
+    procedure SetNotNull(const Value: Boolean);
+    procedure Setdflt_value(const Value: Double);
+    procedure SetPK(const Value: Integer);
+  public
+    class function New: IPragmaTableData;
+
+    property Cid       : Integer read GetCid        write SetCid;
+    property Name      : string  read GetName       write SetName;
+    property TType     : string  read GetTType      write SetTType;
+    property NotNull   : Boolean read GetNotNull    write SetNotNull;
+    property dflt_value: Double  read Getdflt_value write Setdflt_value;
+    property PK        : Integer read GetPK         write SetPK;
+  end;
+
+implementation
+
+{ TTableData }
+
+class function TTableData.New: IPragmaTableData;
+begin
+  Result := Self.Create;
+end;
+
+function TTableData.GetName: string;
+begin
+  Result := FName;
+end;
+
+function TTableData.GetDefaultFields: Boolean;
+begin
+  Result := FDefaultFields;
+end;
+
+procedure TTableData.SetName(const Value: string);
+begin
+  FName := Value;
+end;
+
+procedure TTableData.SetDefaultFields(const Value: Boolean);
+begin
+  FDefaultFields := Value;
+end;
+
+{ TFKData }
+
+class function TFKData.New: IFKData;
+begin
+  Result := Self.Create;
+end;
+
+function TFKData.GetTableName: string;
+begin
+  Result := FTableName;
+end;
+
+function TFKData.GetField: string;
+begin
+  Result := FField;
+end;
+
+procedure TFKData.SetTableName(const Value: string);
+begin
+  FTableName := Value;
+end;
+
+procedure TFKData.SetField(const Value: string);
+begin
+  FField := Value;
+end;
+
+{ TFieldData }
+
+class function TFieldData.New: IFieldData;
+begin
+  Result := Self.Create;
+end;
+
+constructor TFieldData.Create;
+begin
+  FFK := TFKData.New;
+end;
+
+function TFieldData.GetName: string;
+begin
+  Result := FName;
+end;
+
+function TFieldData.GetTType: TTypeKind;
+begin
+  Result := FTType;
+end;
+
+function TFieldData.GetPK: Boolean;
+begin
+  Result := FPK;
+end;
+
+function TFieldData.GetFK: IFKData;
+begin
+  Result := FFK;
+end;
+
+function TFieldData.GetAutoInc: Boolean;
+begin
+  Result := FAutoInc;
+end;
+
+function TFieldData.GetNotNull: Boolean;
+begin
+  Result := FNotNull;
+end;
+
+function TFieldData.GetIgnore: Boolean;
+begin
+  Result := FIgnore;
+end;
+
+procedure TFieldData.SetName(const Value: string);
+begin
+  FName := Value;
+end;
+
+procedure TFieldData.SetTType(const Value: TTypeKind);
+begin
+  FTType := Value;
+end;
+
+procedure TFieldData.SetPK(const Value: Boolean);
+begin
+  FPK := Value;
+end;
+
+procedure TFieldData.SetFK(const Value: IFKData);
+begin
+  FFK := Value;
+end;
+
+procedure TFieldData.SetAutoInc(const Value: Boolean);
+begin
+  FAutoInc := Value;
+end;
+
+procedure TFieldData.SetNotNull(const Value: Boolean);
+begin
+  FNotNull := Value;
+end;
+
+procedure TFieldData.SetIgnore(const Value: Boolean);
+begin
+  FIgnore := Value;
+end;
+
+{ TPragma }
+
+class function TPragma.New: IPragma;
+begin
+  Result := Self.Create;
+end;
+
+function TPragma.GetCid: Integer;
+begin
+  Result := FCid;
+end;
+
+function TPragma.GetName: string;
+begin
+  Result := FName;
+end;
+
+function TPragma.GetTType: string;
+begin
+  Result := FTType;
+end;
+
+function TPragma.GetNotNull: Boolean;
+begin
+  Result := FNotNull;
+end;
+
+function TPragma.Getdflt_value: Double;
+begin
+  Result := Fdflt_value;
+end;
+
+function TPragma.GetPK: Integer;
+begin
+  Result := FPK;
+end;
+
+procedure TPragma.SetCid(const Value: Integer);
+begin
+  FCid := Value;
+end;
+
+procedure TPragma.SetName(const Value: string);
+begin
+  FName := Value;
+end;
+
+procedure TPragma.SetTType(const Value: string);
+begin
+  FTType := Value;
+end;
+
+procedure TPragma.SetNotNull(const Value: Boolean);
+begin
+  FNotNull := Value;
+end;
+
+procedure TPragma.Setdflt_value(const Value: Double);
+begin
+  Fdflt_value := Value;
+end;
+
+procedure TPragma.SetPK(const Value: Integer);
+begin
+  FPK := Value;
+end;
+
+end.

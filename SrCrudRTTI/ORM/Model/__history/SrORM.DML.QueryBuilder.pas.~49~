@@ -1,0 +1,116 @@
+unit SrORM.DML.QueryBuilder;
+
+interface
+
+uses
+  SrORM.Interfaces, Generics.Collections;
+
+type
+  TDMLQueryBuilder<T: class> = class(TInterfacedObject, IQueryBuilder<T>)
+  private
+    FComand: EQueryComand;
+    FEvent: IEventQuery<T>;
+
+    FFields,
+    FJoins,
+    FWhere,
+    FOrderBy,
+    FSQL: string;
+
+    procedure BuildQuery;
+  public
+    class function New(AComand: EQueryComand; AEvent: IEventQuery<T>): IQueryBuilder<T>;
+    constructor Create(AComand: EQueryComand; AEvent: IEventQuery<T>);
+
+    function Fields(const AFields: string = ''): IQueryBuilder<T>;
+    function Join(const AJoin: string): IQueryBuilder<T>;
+    function Where(const AWhere: string): IQueryBuilder<T>;
+    function OrderBy(const AOrderBy: string): IQueryBuilder<T>;
+
+    procedure Execute(out AList: TObjectList<T>); overload;
+    procedure Execute(out AObj: T); overload;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, StrUtils, SrORM.Consts;
+
+{ TDMLQueryBuilder<T> }
+
+class function TDMLQueryBuilder<T>.New(AComand: EQueryComand; AEvent: IEventQuery<T>): IQueryBuilder<T>;
+begin
+  Result := Self.Create(AComand, AEvent);
+end;
+
+constructor TDMLQueryBuilder<T>.Create(AComand: EQueryComand; AEvent: IEventQuery<T>);
+begin
+  FComand := AComand;
+  FEvent  := AEvent;
+end;
+
+function TDMLQueryBuilder<T>.Fields(const AFields: string): IQueryBuilder<T>;
+begin
+  FFields := AFields;
+
+  if FFields.Trim.IsEmpty then
+    FFields := ' * ';
+
+  Result := Self;
+end;
+
+function TDMLQueryBuilder<T>.Join(const AJoin: string): IQueryBuilder<T>;
+begin
+  FJoins := AJoin;
+
+  Result := Self;
+end;
+
+function TDMLQueryBuilder<T>.Where(const AWhere: string): IQueryBuilder<T>;
+begin
+  FWhere := AWhere;
+
+  Result := Self;
+end;
+
+function TDMLQueryBuilder<T>.OrderBy(const AOrderBy: string): IQueryBuilder<T>;
+begin
+  FOrderBy := AOrderBy;
+
+  Result := Self;
+end;
+
+procedure TDMLQueryBuilder<T>.BuildQuery;
+begin
+  case FComand of
+    qcSELECT:
+    begin
+      FSQL := Format(cSELECT, [IfThen(FFields.IsEmpty, ' * ', FFields),
+                               ' %s ',
+                               IfThen(FJoins.IsEmpty, EmptyStr, FJoins),
+                               IfThen(FWhere.IsEmpty, EmptyStr, cWHERE + FWhere),
+                               IfThen(FOrderBy.IsEmpty, EmptyStr, cOrderBy + FOrderBy)]);
+    end;
+    qcDELETE:
+    begin
+      FSQL := Format(cDELETE, [' %s ',
+                               IfThen(FWhere.IsEmpty, EmptyStr, cWHERE + FWhere)]);
+    end;
+  else
+      raise Exception.Create('Tipo de comando não definido, por favor verifique!');
+  end;
+end;
+
+procedure TDMLQueryBuilder<T>.Execute(out AObj: T);
+begin
+  BuildQuery;
+  FEvent.ExecuteComand(FSQL, AObj);
+end;
+
+procedure TDMLQueryBuilder<T>.Execute(out AList: TObjectList<T>);
+begin
+  BuildQuery;
+  FEvent.ExecuteComand(FSQL, AList);
+end;
+
+end.

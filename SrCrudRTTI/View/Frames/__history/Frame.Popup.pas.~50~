@@ -1,0 +1,91 @@
+unit Frame.Popup;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
+  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, FMX.Effects,
+  FMX.Objects, System.Skia, FMX.Skia, FMX.Controls.Presentation,
+  FMX.Ani;
+
+type
+  ETypePopup = (epSucess, epWarning);
+
+  TFrPopupMessages = class(TFrame)
+    recBg: TRectangle;
+    shBgPopup: TShadowEffect;
+    lblMessage: TLabel;
+    flAnimationOpacity: TFloatAnimation;
+    procedure OnTimer(Sender: TObject);
+    procedure flAnimationOpacityFinish(Sender: TObject);
+  private
+    { Private declarations }
+    FTimer    : TTimer;
+
+    FTitle    : string;
+    FTypePopup: ETypePopup;
+
+    procedure SetTitle(const Value: string);
+    procedure SetTypePopup(const Value: ETypePopup);
+  public
+    { Public declarations }
+    constructor Create(AOwner: TComponent); override;
+
+    procedure FreePopup;
+
+    property Title    : string     write SetTitle;
+    property TypePopup: ETypePopup write SetTypePopup;
+  end;
+
+implementation
+
+{$R *.fmx}
+
+{ TFrPopupMessages }
+
+constructor TFrPopupMessages.Create(AOwner: TComponent);
+begin
+  inherited;
+  FTimer          := TTimer.Create(AOwner);
+  FTimer.Interval := 3000;
+  FTimer.OnTimer  := OnTimer;
+  FTimer.Enabled  := True;
+
+  recBg.UpdateEffects;
+end;
+
+procedure TFrPopupMessages.OnTimer(Sender: TObject);
+begin
+  FTimer.Enabled             := False;
+  flAnimationOpacity.Enabled := True;
+end;
+
+procedure TFrPopupMessages.flAnimationOpacityFinish(Sender: TObject);
+begin
+  FreePopup;
+end;
+
+procedure TFrPopupMessages.SetTitle(const Value: string);
+begin
+  FTitle := Value;
+
+  lblMessage.Text := FTitle;
+end;
+
+procedure TFrPopupMessages.SetTypePopup(const Value: ETypePopup);
+begin
+  FTypePopup := Value;
+
+  case FTypePopup of
+    epSucess : recBg.Fill.Color := $FFACE57E;
+    epWarning: recBg.Fill.Color := $FFE5D07E;
+  end;
+end;
+
+procedure TFrPopupMessages.FreePopup;
+begin
+  FreeAndNil(FTimer);
+  Destroy;
+end;
+
+end.

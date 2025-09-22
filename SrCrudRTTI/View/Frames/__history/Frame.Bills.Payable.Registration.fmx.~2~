@@ -1,0 +1,403 @@
+inherited frBillsPayableRegistration: TfrBillsPayableRegistration
+  inherited tbcMain: TTabControl
+    TabIndex = 0
+    Sizes = (
+      1104s
+      615s
+      1104s
+      615s)
+    inherited tbiSearch: TTabItem
+      IsSelected = True
+      ExplicitSize.cx = 8.000000000000000000
+      ExplicitSize.cy = 8.000000000000000000
+      inherited layListView: TLayout
+        inherited reclistview: TRectangle
+          inherited ListView: TListView
+            ItemAppearanceObjects.ItemObjects.ObjectsCollection = <
+              item
+                AppearanceObjectName = 'lsaEdit'
+                AppearanceClassName = 'TAccessoryObjectAppearance'
+                Appearance.AccessoryType = Detail
+                Appearance.Width = 25.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.Align = Trailing
+                Appearance.PlaceOffset.X = -32.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'liDelete'
+                AppearanceClassName = 'TImageObjectAppearance'
+                Appearance.Width = 25.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.Align = Trailing
+              end
+              item
+                AppearanceObjectName = 'lscDescription'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.TextAlign = Leading
+                Appearance.Width = 375.000000000000000000
+                Appearance.Height = 30.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'lscValue'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.TextAlign = Trailing
+                Appearance.TextColor = xFFFC6464
+                Appearance.Width = 120.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.PlaceOffset.X = 862.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'lscFixedExpense'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.Width = 100.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.PlaceOffset.X = 525.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'lscInstallments'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.Width = 100.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.PlaceOffset.X = 637.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'lscNumberOfInstallments'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.Width = 100.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.PlaceOffset.X = 751.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'lscCategory'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.Width = 120.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.PlaceOffset.X = 390.000000000000000000
+              end>
+          end
+        end
+        inherited recTitles: TRectangle
+          inherited lblTitleLv: TLabel
+            Size.Width = 374.000000000000000000
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            Text = 'Descri'#231#227'o'
+            TabOrder = 2
+          end
+          object lblTitleLvFixedExpense: TLabel
+            StyledSettings = [Family]
+            Position.X = 541.000000000000000000
+            Size.Width = 100.000000000000000000
+            Size.Height = 27.000000000000000000
+            Size.PlatformDefault = False
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            TextSettings.FontColor = claWhitesmoke
+            TextSettings.HorzAlign = Center
+            Text = 'Fixa?'
+            TabOrder = 5
+          end
+          object lblTitleLvInstallments: TLabel
+            StyledSettings = [Family]
+            Position.X = 651.000000000000000000
+            Size.Width = 100.000000000000000000
+            Size.Height = 27.000000000000000000
+            Size.PlatformDefault = False
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            TextSettings.FontColor = claWhitesmoke
+            TextSettings.HorzAlign = Center
+            Text = 'Parcelado?'
+            TabOrder = 3
+          end
+          object lblTitleLvNumberOfInstallments: TLabel
+            StyledSettings = [Family]
+            Position.X = 769.000000000000000000
+            Size.Width = 100.000000000000000000
+            Size.Height = 27.000000000000000000
+            Size.PlatformDefault = False
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            TextSettings.FontColor = claWhitesmoke
+            TextSettings.HorzAlign = Center
+            Text = 'N'#186' Parcelas'
+            TabOrder = 0
+          end
+          object lblTitleLvValue: TLabel
+            StyledSettings = [Family]
+            Position.X = 893.000000000000000000
+            Size.Width = 100.000000000000000000
+            Size.Height = 27.000000000000000000
+            Size.PlatformDefault = False
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            TextSettings.FontColor = claWhitesmoke
+            TextSettings.HorzAlign = Trailing
+            Text = 'Valor'
+            TabOrder = 4
+          end
+          object lblTitleLvCategory: TLabel
+            StyledSettings = [Family]
+            Position.X = 406.000000000000000000
+            Size.Width = 120.000000000000000000
+            Size.Height = 27.000000000000000000
+            Size.PlatformDefault = False
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            TextSettings.FontColor = claWhitesmoke
+            TextSettings.HorzAlign = Center
+            Text = 'Categoria'
+            TabOrder = 1
+          end
+        end
+      end
+    end
+    inherited tbiRegistration: TTabItem
+      IsSelected = False
+      ExplicitSize.cx = 8.000000000000000000
+      ExplicitSize.cy = 8.000000000000000000
+      inherited layMainRegistration: TLayout
+        object layEditsTop: TLayout
+          Align = MostTop
+          Size.Width = 1094.000000000000000000
+          Size.Height = 50.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 3
+          object laySwFixedExpense: TLayout
+            Align = Left
+            Margins.Left = 5.000000000000000000
+            Position.X = 350.000000000000000000
+            Size.Width = 65.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 4
+            object swFixedExpense: TSwitch
+              Align = Center
+              IsChecked = False
+              Size.Width = 55.000000000000000000
+              Size.Height = 25.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 1
+            end
+            object sklblTitleFixedExpense: TSkLabel
+              Align = Top
+              Margins.Left = 5.000000000000000000
+              Position.X = 5.000000000000000000
+              Size.Width = 60.000000000000000000
+              Size.Height = 20.000000000000000000
+              Size.PlatformDefault = False
+              StyledSettings = [Family]
+              TextSettings.Font.Size = 15.000000000000000000
+              TextSettings.Font.Weight = Bold
+              TextSettings.FontColor = xFF353535
+              TextSettings.HorzAlign = Center
+              Words = <
+                item
+                  Text = 'Fixa?'
+                end>
+            end
+          end
+          object laySwNumberOfInstallments: TLayout
+            Align = Left
+            Margins.Left = 5.000000000000000000
+            Position.X = 420.000000000000000000
+            Size.Width = 65.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 3
+            object swInstallments: TSwitch
+              Align = Center
+              IsChecked = False
+              Size.Width = 55.000000000000000000
+              Size.Height = 25.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 1
+              OnSwitch = swInstallmentsSwitch
+            end
+            object sklblTitleInstalments: TSkLabel
+              Align = Top
+              Margins.Left = 5.000000000000000000
+              Position.X = 5.000000000000000000
+              Size.Width = 60.000000000000000000
+              Size.Height = 20.000000000000000000
+              Size.PlatformDefault = False
+              StyledSettings = [Family]
+              TextSettings.Font.Size = 15.000000000000000000
+              TextSettings.Font.Weight = Bold
+              TextSettings.FontColor = xFF353535
+              TextSettings.HorzAlign = Center
+              Words = <
+                item
+                  Text = 'A Prazo?'
+                end>
+            end
+          end
+          object layFrDescription: TLayout
+            Align = MostLeft
+            Margins.Left = 5.000000000000000000
+            Position.X = 5.000000000000000000
+            Size.Width = 250.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 5
+            inline frEdtDescription: TFrEdit
+              Tag = 1
+              Align = Client
+              Size.Width = 250.000000000000000000
+              Size.Height = 50.000000000000000000
+              Size.PlatformDefault = False
+              TabStop = False
+              TabOrder = 1
+              inherited layMainEdit: TLayout
+                Size.Width = 250.000000000000000000
+                Size.Height = 50.000000000000000000
+                inherited recEdit: TRectangle
+                  Size.Width = 245.000000000000000000
+                  Size.Height = 30.000000000000000000
+                  inherited edt: TEdit
+                    Size.Width = 245.000000000000000000
+                    Size.Height = 30.000000000000000000
+                  end
+                end
+                inherited sklblTitle: TSkLabel
+                  Size.Width = 245.000000000000000000
+                  Words = <
+                    item
+                      Text = 'Descri'#231#227'o'
+                    end>
+                end
+              end
+            end
+          end
+          object layFrValue: TLayout
+            Align = Left
+            Margins.Left = 5.000000000000000000
+            Position.X = 260.000000000000000000
+            Size.Width = 85.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 6
+            inline frEdtValue: TFrEdit
+              Tag = 2
+              Align = Client
+              Size.Width = 85.000000000000000000
+              Size.Height = 50.000000000000000000
+              Size.PlatformDefault = False
+              TabStop = False
+              TabOrder = 2
+              inherited layMainEdit: TLayout
+                Size.Width = 85.000000000000000000
+                Size.Height = 50.000000000000000000
+                inherited recEdit: TRectangle
+                  Size.Width = 80.000000000000000000
+                  Size.Height = 30.000000000000000000
+                  inherited edt: TEdit
+                    FilterChar = '1234567890,'
+                    TextSettings.HorzAlign = Trailing
+                    Size.Width = 80.000000000000000000
+                    Size.Height = 30.000000000000000000
+                    OnTyping = frEdtValueedtTyping
+                    OnExit = frEdtValueedtExit
+                  end
+                end
+                inherited sklblTitle: TSkLabel
+                  Size.Width = 80.000000000000000000
+                  Words = <
+                    item
+                      Text = 'Valor'
+                    end>
+                end
+              end
+            end
+          end
+          object layFrNumberOfInstallments: TLayout
+            Align = Left
+            Margins.Left = 5.000000000000000000
+            Position.X = 490.000000000000000000
+            Size.Width = 85.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 7
+            inline frEdtNumberOfInstallments: TFrEdit
+              Tag = 3
+              Align = Client
+              Size.Width = 85.000000000000000000
+              Size.Height = 50.000000000000000000
+              Size.PlatformDefault = False
+              TabStop = False
+              TabOrder = 3
+              inherited layMainEdit: TLayout
+                Size.Width = 85.000000000000000000
+                Size.Height = 50.000000000000000000
+                inherited recEdit: TRectangle
+                  Size.Width = 80.000000000000000000
+                  Size.Height = 30.000000000000000000
+                  inherited edt: TEdit
+                    FilterChar = '0123456789/'
+                    TextSettings.HorzAlign = Trailing
+                    Size.Width = 80.000000000000000000
+                    Size.Height = 30.000000000000000000
+                  end
+                end
+                inherited sklblTitle: TSkLabel
+                  Size.Width = 80.000000000000000000
+                  Words = <
+                    item
+                      Text = 'Parcelas'
+                    end>
+                end
+              end
+            end
+          end
+          object layCategory: TLayout
+            Align = Left
+            Margins.Left = 10.000000000000000000
+            Position.X = 585.000000000000000000
+            Size.Width = 165.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 8
+            inline frCategory: TfrCategories
+              Align = MostBottom
+              Position.Y = 18.000000000000000000
+              Size.Width = 165.000000000000000000
+              Size.Height = 32.000000000000000000
+              Size.PlatformDefault = False
+              inherited recBg: TRectangle
+                Cursor = crHandPoint
+                Size.Width = 165.000000000000000000
+                Size.Height = 32.000000000000000000
+                OnClick = frCategoryrecBgClick
+                inherited sklblTitle: TSkLabel
+                  Locked = True
+                  Size.Width = 65.739997863769530000
+                  Words = <
+                    item
+                      Text = 'Categoria'
+                    end>
+                end
+              end
+            end
+            object sklblTitle: TSkLabel
+              Align = Top
+              Margins.Left = 5.000000000000000000
+              Position.X = 5.000000000000000000
+              Size.Width = 160.000000000000000000
+              Size.Height = 20.000000000000000000
+              Size.PlatformDefault = False
+              StyledSettings = [Family]
+              TextSettings.Font.Size = 15.000000000000000000
+              TextSettings.Font.Weight = Bold
+              TextSettings.FontColor = xFF353535
+              TextSettings.HorzAlign = Center
+              Words = <
+                item
+                  Text = 'Categoria'
+                end>
+            end
+          end
+        end
+      end
+    end
+  end
+end

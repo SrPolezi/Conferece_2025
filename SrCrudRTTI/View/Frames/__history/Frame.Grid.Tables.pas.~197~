@@ -1,0 +1,191 @@
+unit Frame.Grid.Tables;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
+  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, FMX.Objects,
+  FMX.Layouts, System.Generics.Collections, View.Table;
+
+type
+  TFrGridTables = class(TFrame)
+    layGrid: TLayout;
+    layInfoTable: TLayout;
+    recInfoTable: TRectangle;
+    txtInfoTable: TText;
+    recBgTables: TRectangle;
+    tmrTables: TTimer;
+    procedure tmrTablesTimer(Sender: TObject);
+    procedure recBgTablesResize(Sender: TObject);
+    procedure OnClickTable(Sender: TObject);
+  private
+    { Private declarations }
+
+    FMaxTables: Integer;
+
+    FMaxTablesPerLayout: Integer;
+    FMaxLayouts: Integer;
+    FMarginLeft: Integer;
+
+    FHeight: Integer;
+    FWidth : Integer;
+
+    FDicHeightLayouts: TDictionary<Integer, TLayout>;
+    FDicTables: TDictionary<Integer, TFrTable>;
+
+    procedure CalculateMaxValues;
+    procedure CreateHeightLayouts;
+    procedure CreateTables;
+    procedure AddFrTable(const ALayout: TLayout; const ANumTable: Integer; AMaxTableInLayout: Boolean = False);
+
+    const cSize = 90;
+  public
+    { Public declarations }
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+implementation
+
+{$R *.fmx}
+
+{ TFrGridTables }
+
+constructor TFrGridTables.Create(AOwner: TComponent);
+begin
+  inherited;
+  FMaxTables := 100;
+
+  FDicHeightLayouts := TDictionary<Integer, TLayout>.Create;
+  FDicTables        := TDictionary<Integer, TFrTable>.Create;
+end;
+
+destructor TFrGridTables.Destroy;
+begin
+  if Assigned(FDicHeightLayouts) then
+      FreeAndNil(FDicHeightLayouts);
+
+  if Assigned(FDicTables) then
+      FreeAndNil(FDicTables);
+  inherited;
+end;
+
+procedure TFrGridTables.recBgTablesResize(Sender: TObject);
+begin
+  FHeight := Trunc(recBgTables.Height);
+  FWidth  := Trunc(recBgTables.Width);
+
+  tmrTables.Enabled := True;
+end;
+
+procedure TFrGridTables.tmrTablesTimer(Sender: TObject);
+begin
+  tmrTables.Enabled := False;
+
+  CalculateMaxValues;
+  CreateHeightLayouts;
+  CreateTables;
+end;
+
+procedure TFrGridTables.CalculateMaxValues;
+begin
+  FMaxTablesPerLayout := Trunc(FWidth / cSize);
+  FMaxLayouts         := Trunc(FHeight / cSize);
+  FMarginLeft         := Trunc((FWidth - (FMaxTablesPerLayout * cSize)) / FMaxTablesPerLayout);
+end;
+
+procedure TFrGridTables.CreateHeightLayouts;
+begin
+  for var I := 1 to FMaxLayouts do
+  begin
+      var xLay := TLayout.Create(recBgTables);
+
+      xLay.Parent      := recBgTables;
+      xLay.Align       := TAlignLayout.Top;
+      xLay.Height      := cSize;
+      xLay.Name        := 'lay_' + IntToStr(I);
+      xLay.Position.Y  := (I - 1) * cSize;
+
+      FDicHeightLayouts.AddOrSetValue(I, xLay);
+  end;
+end;
+
+procedure TFrGridTables.CreateTables;
+var xLayout: TLayout;
+    xTablesPerLayout: Integer;
+    xIndexLayout    : Integer;
+begin
+  xTablesPerLayout := 1;
+  xIndexLayout     := 1;
+  FDicHeightLayouts.TryGetValue(xIndexLayout, xLayout);
+  for var T := 1 to FMaxTables do
+  begin
+      if xTablesPerLayout <= FMaxTablesPerLayout then
+      begin
+          AddFrTable(xLayout, T, xTablesPerLayout = FMaxTablesPerLayout);
+
+          Inc(xTablesPerLayout);
+      end
+      else
+      begin
+          xTablesPerLayout := 1;
+          if xIndexLayout + 1 <= FMaxLayouts then
+              Inc(xIndexLayout);
+
+          FDicHeightLayouts.TryGetValue(xIndexLayout, xLayout);
+
+          AddFrTable(xLayout, T);
+
+          Inc(xTablesPerLayout);
+      end;
+  end;
+end;
+
+procedure TFrGridTables.AddFrTable(const ALayout: TLayout; const ANumTable: Integer; AMaxTableInLayout: Boolean);
+var xGuid: TGUID;
+    xMarginLeft: Integer;
+begin
+  var xLay := TLayout.Create(ALayout);
+
+  xLay.Parent       := ALayout;
+  xLay.Align        := TAlignLayout.Left;
+
+  xMarginLeft := FMarginLeft;
+
+  if not AMaxTableInLayout then
+      xLay.Margins.Left := xMarginLeft
+  else
+      xMarginLeft := 0;
+
+  xLay.Position.X   := (ANumTable - 1) * (cSize + xMarginLeft);
+  xLay.Width        := cSize;
+  xLay.Name         := 'laytbl_' + IntToStr(ANumTable);
+
+  var xTable := TFrTable.Create(Self);
+
+  CreateGUID(xGuid);
+
+  xTable.Name  := 'tbl_' + xGuid.ToString
+                                .Replace('-', EmptyStr)
+                                .Replace('{', EmptyStr)
+                                .Replace('}', EmptyStr);
+  xTable.Title   := IntToStr(ANumTable);
+  xTable.Parent  := xLay;
+  xTable.OnClick := OnClickTable;
+
+  xTable.Status := sDefault;
+
+  FDicTables.AddOrSetValue(ANumTable, xTable);
+end;
+
+procedure TFrGridTables.OnClickTable(Sender: TObject);
+var xNumTable: Integer;
+begin
+  xNumTable := TFrTable(Sender).Title.ToInteger;
+
+  FDicTables.Items[xNumTable].Orders.Append('Pedido de um churrasquinho de boi, uma coca cola e um pao de queijo');
+
+  txtInfoTable.Text := FDicTables.Items[xNumTable].Orders.ToString;
+end;
+
+end.

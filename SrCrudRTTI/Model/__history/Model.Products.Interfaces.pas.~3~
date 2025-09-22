@@ -1,0 +1,21 @@
+unit Model.Products.Interfaces;
+
+interface
+
+uses
+  System.Generics.Collections, Model.Product;
+
+type
+  IControllerProducts = interface
+    ['{23C29DD7-E2C5-491C-AB49-E6BED69F105B}']
+    function GetProducts: TDictionary<Integer, TProduct>;
+
+    function Assign(const ADescription: string; const AValue: Currency): IControllerProducts;
+    function Save: IControllerProducts;
+
+    property Products: TDictionary<Integer, TProduct> read GetProducts;
+  end;
+
+implementation
+
+end.

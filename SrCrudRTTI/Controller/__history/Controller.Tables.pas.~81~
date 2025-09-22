@@ -1,0 +1,254 @@
+unit Controller.Tables;
+
+interface
+
+uses
+  Model.Tables.Interfaces, System.Classes, View.Table,
+  System.Generics.Collections, FMX.Layouts, FMX.Types;
+
+type
+  TControllerTables = class(TInterfacedObject, IControllerTables)
+  procedure OnClickTable(Sender: TObject);
+  private
+    FWidth,
+    FHeight: Integer;
+    FOwner: TFmxObject;
+
+    FMaxTables,
+    FMaxTablesPerLayout,
+    FMaxLayouts,
+    FMarginLeft: Integer;
+
+    FDicHeightLayouts: TDictionary<Integer, TLayout>;
+    FDicTables: TDictionary<Integer, TFrTable>;
+
+    FObservers: TList<IObserverTable>;
+
+    const cSize = 90;
+
+    procedure GetMaxValues;
+    procedure CreateLayouts;
+    procedure CreateListOfTables;
+    procedure AddFrTable(const ALayout: TLayout; const ANumTable: Integer; AMaxTableInLayout: Boolean = False);
+
+    procedure AddItemToTable(ATable: TFrTable);
+
+    procedure NotifyObservers(const AData: string);
+  public
+    class function New(AWidth, AHeigh: Integer; AOwner: TFmxObject): IControllerTables;
+    constructor Create(AWidth, AHeigh: Integer; AOwner: TFmxObject);
+    destructor Destroy; override;
+
+    function PopulateTables: IControllerTables;
+
+    procedure AddItemToObserverList(AObserver: IObserverTable);
+    procedure RemoveItemToObserverList(AObserver: IObserverTable);
+  end;
+
+implementation
+
+uses
+  System.SysUtils, View.OptionsTable, FMX.Skia, FMX.Objects, View.ListingItens,
+  Controller.Products, Model.Product;
+
+{ TControllerTables }
+
+class function TControllerTables.New(AWidth, AHeigh: Integer;
+  AOwner: TFmxObject): IControllerTables;
+begin
+  Result := Self.Create(AWidth, AHeigh, AOwner)
+end;
+
+constructor TControllerTables.Create(AWidth, AHeigh: Integer; AOwner: TFmxObject);
+begin
+  FWidth  := AWidth;
+  FHeight := AHeigh;
+  FOwner  := AOwner;
+
+  FMaxTables := 100;
+
+  FDicHeightLayouts := TDictionary<Integer, TLayout>.Create;
+  FDicTables        := TDictionary<Integer, TFrTable>.Create;
+
+  FObservers        := TList<IObserverTable>.Create;
+end;
+
+destructor TControllerTables.Destroy;
+begin
+  if Assigned(FDicHeightLayouts) then
+      FreeAndNil(FDicHeightLayouts);
+
+  if Assigned(FDicTables) then
+      FreeAndNil(FDicTables);
+
+  if Assigned(FObservers) then
+      FreeAndNil(FObservers);
+  inherited;
+end;
+
+procedure TControllerTables.AddItemToObserverList(AObserver: IObserverTable);
+begin
+  FObservers.Add(AObserver);
+end;
+
+procedure TControllerTables.RemoveItemToObserverList(AObserver: IObserverTable);
+begin
+  FObservers.Remove(AObserver);
+end;
+
+procedure TControllerTables.NotifyObservers(const AData: string);
+begin
+  for var xItem in FObservers do
+      xItem.UpdateOrder(AData);
+end;
+
+procedure TControllerTables.GetMaxValues;
+begin
+  FMaxTablesPerLayout := Trunc(FWidth / cSize);
+  FMaxLayouts         := Trunc(FHeight / cSize);
+
+  FMarginLeft         := Trunc((FWidth - (FMaxTablesPerLayout * cSize)) / FMaxTablesPerLayout);
+end;
+
+procedure TControllerTables.CreateLayouts;
+begin
+  for var I := 1 to FMaxLayouts do
+  begin
+      var xLay := TLayout.Create(FOwner);
+
+      xLay.Parent      := FOwner;
+      xLay.Align       := TAlignLayout.Top;
+      xLay.Height      := cSize;
+      xLay.Name        := 'lay_' + IntToStr(I);
+      xLay.Position.Y  := (I - 1) * cSize;
+
+      FDicHeightLayouts.AddOrSetValue(I, xLay);
+  end;
+end;
+
+procedure TControllerTables.CreateListOfTables;
+var xLayout: TLayout;
+    xTablesPerLayout: Integer;
+    xIndexLayout    : Integer;
+begin
+  xTablesPerLayout := 1;
+  xIndexLayout     := 1;
+  FDicHeightLayouts.TryGetValue(xIndexLayout, xLayout);
+  for var T := 1 to FMaxTables do
+  begin
+      if xTablesPerLayout <= FMaxTablesPerLayout then
+      begin
+          AddFrTable(xLayout, T, xTablesPerLayout = FMaxTablesPerLayout);
+
+          Inc(xTablesPerLayout);
+      end
+      else
+      begin
+          xTablesPerLayout := 1;
+          if xIndexLayout + 1 <= FMaxLayouts then
+              Inc(xIndexLayout);
+
+          FDicHeightLayouts.TryGetValue(xIndexLayout, xLayout);
+
+          AddFrTable(xLayout, T);
+
+          Inc(xTablesPerLayout);
+      end;
+  end;
+end;
+
+procedure TControllerTables.AddFrTable(const ALayout: TLayout; const ANumTable: Integer;
+  AMaxTableInLayout: Boolean);
+var xGuid: TGUID;
+    xMarginLeft: Integer;
+begin
+  var xLay := TLayout.Create(ALayout);
+
+  xLay.Parent       := ALayout;
+  xLay.Align        := TAlignLayout.Left;
+
+  xMarginLeft := FMarginLeft;
+
+  if not AMaxTableInLayout then
+      xLay.Margins.Left := xMarginLeft
+  else
+      xMarginLeft := 0;
+
+  xLay.Position.X   := (ANumTable - 1) * (cSize + xMarginLeft);
+  xLay.Width        := cSize;
+  xLay.Name         := 'laytbl_' + IntToStr(ANumTable);
+
+  var xTable := TFrTable.Create(FOwner);
+
+  CreateGUID(xGuid);
+
+  xTable.Name  := 'tbl_' + xGuid.ToString
+                                .Replace('-', EmptyStr)
+                                .Replace('{', EmptyStr)
+                                .Replace('}', EmptyStr);
+
+  xTable.Title                 := IntToStr(ANumTable);
+  xTable.Locked                := True;
+  xTable.Parent                := xLay;
+  xTable.recBackground.OnClick := OnClickTable;
+  xTable.Status                := sDefault;
+
+  FDicTables.AddOrSetValue(ANumTable, xTable);
+end;
+
+procedure TControllerTables.OnClickTable(Sender: TObject);
+begin
+  var xComponent : TComponent := TRectangle(Sender).GetParentComponent;
+
+  var xOptions: TFrOptionsTable := TFrOptionsTable.Create(nil);
+  try
+      xOptions.NumberTable := TFrTable(xComponent).Title;
+      xOptions.ShowModal;
+
+      if xOptions.Option <> oNone then
+      begin
+          case xOptions.Option of
+              oAddItem: AddItemToTable(TFrTable(xComponent));
+          end;
+
+          NotifyObservers(TFrTable(xComponent).Orders.ToString)
+      end;
+  finally
+      FreeAndNil(xOptions);
+  end;
+end;
+
+procedure TControllerTables.AddItemToTable(ATable: TFrTable);
+begin
+  var xSelectItens := TFrListingItem.Create(nil);
+  try
+      xSelectItens.EType := tliProducts;
+      xSelectItens.ShowModal;
+
+      if not xSelectItens.SelectedProducts.IsEmpty then
+      begin
+          for var xItem in xSelectItens.SelectedProducts do
+          begin
+              with TControllerProducts.New do
+              begin
+                  GetProductById(xItem);
+
+                  ATable.Orders.Append(Product.Description + '..........' + FormatFloat('R$#,##0.00' , Product.Value));
+              end;
+          end;
+      end;
+  finally
+      FreeAndNil(xSelectItens);
+  end;
+end;
+
+function TControllerTables.PopulateTables: IControllerTables;
+begin
+  GetMaxValues;
+  CreateLayouts;
+  CreateListOfTables;
+
+  Result := Self;
+end;
+
+end.

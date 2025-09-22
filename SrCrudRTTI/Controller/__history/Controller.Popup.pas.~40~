@@ -1,0 +1,44 @@
+unit Controller.Popup;
+
+interface
+
+uses
+  System.Generics.Collections, FMX.Layouts, Frame.Popup;
+
+type
+  EPopupType = ETypePopup;
+
+  TControllerPopup = class sealed
+  private
+    FPopup: TFrPopupMessages;
+    FOwner: TLayout;
+  public
+    constructor Create(AOwner: TLayout);
+
+    class procedure CreatePopup(AType: EPopupType; AMessage: string);
+  end;
+
+  var Popup: TControllerPopup;
+
+implementation
+
+uses
+  System.SysUtils;
+
+{ TControllerPopup }
+
+constructor TControllerPopup.Create(AOwner: TLayout);
+begin
+  FOwner := AOwner;
+end;
+
+procedure TControllerPopup.CreatePopup(AType: EPopupType; AMessage: string);
+begin
+  FPopup          := TFrPopupMessages.Create(FOwner);
+
+  FPopup.Parent   := FOwner;
+  FPopup.Title    := AMessage;
+  FPopup.TypePopup:= AType;
+end;
+
+end.

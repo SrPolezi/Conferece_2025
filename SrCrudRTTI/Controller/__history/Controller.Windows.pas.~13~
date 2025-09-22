@@ -1,0 +1,65 @@
+unit Controller.Windows;
+
+interface
+
+uses FMX.Types, FMX.Forms, Factory.Windows;
+
+type
+  EWindow = (wProducts, wTables);
+
+  TControllerWindows = class
+  private
+    FParent: TFmxObject;
+    FWindow: TFrame;
+  public
+    constructor Create(aParent: TFmxObject);
+    destructor  Destroy; override;
+
+    procedure CreateWindow(aWindow: EWindow);
+  end;
+
+  EWindowHelper = record helper for EWindow
+    function toString: string;
+  end;
+
+  const EWindowString: array[Low(EWindow)..High(EWindow)] of string = ('Controle de Mesas',
+                                                                       'Cadastro de Produtos');
+
+implementation
+
+uses System.SysUtils;
+
+{ TControllerWindows }
+
+constructor TControllerWindows.Create(aParent: TFmxObject);
+begin
+  FParent := aParent;
+end;
+
+destructor TControllerWindows.Destroy;
+begin
+  if Assigned(FWindow) then
+      FreeAndNil(FWindow);
+end;
+
+procedure TControllerWindows.CreateWindow(aWindow: EWindow);
+begin
+  if Assigned(FWindow) then
+      FreeAndNil(FWindow);
+
+  case aWindow of
+      wProducts: FWindow := TFactoryWindows.New.CreateProducts;
+      wTables  : FWindow := TFactoryWindows.New.CreateGridTables;
+  end;
+
+  FWindow.Parent := FParent;
+end;
+
+{ EWindowHelper }
+
+function EWindowHelper.toString: string;
+begin
+  Result := EWindowString[Self];
+end;
+
+end.

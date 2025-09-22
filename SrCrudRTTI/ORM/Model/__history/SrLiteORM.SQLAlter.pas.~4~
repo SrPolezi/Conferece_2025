@@ -1,0 +1,44 @@
+unit SrLiteORM.SQLAlter;
+
+interface
+
+uses
+  SrLiteORM.Interfaces, FireDAC.Comp.Client;
+
+type
+  TSQLAlter<T: class, constructor> = class(TInterfacedObject, ISQLAlter<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+    FDAO: IDAO<T>;
+  public
+    class function New(const AConnection: TFDConnection): ISQLAlter<T>;
+    constructor Create(const AConnection: TFDConnection);
+
+    function AddColumn(AField: string; AType: TTypeKind): ISQLAlter<T>;
+  end;
+
+implementation
+
+uses DAO.SrLiteORM;
+
+{ TSQLAlter<T> }
+
+class function TSQLAlter<T>.New(const AConnection: TFDConnection): ISQLAlter<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TSQLAlter<T>.Create(const AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+  FDAO        := TDAOSrLiteORM<T>.New(FConnection);
+end;
+
+function TSQLAlter<T>.AddColumn(AField: string; AType: TTypeKind): ISQLAlter<T>;
+begin
+  FDAO.
+
+  Result := Self;
+end;
+
+end.

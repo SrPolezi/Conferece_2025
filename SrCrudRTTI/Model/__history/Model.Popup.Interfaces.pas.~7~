@@ -1,0 +1,14 @@
+unit Model.Popup.Interfaces;
+
+interface
+
+type
+  IControllerPopup = interface
+    ['{C0EC26A4-6E8A-4271-94C5-749F77B10FC2}']
+
+    procedure CreatePopup;
+  end;
+
+implementation
+
+end.

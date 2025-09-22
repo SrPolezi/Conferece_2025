@@ -1,0 +1,40 @@
+unit Factory.Windows;
+
+interface
+
+uses FMX.Forms, System.Classes;
+
+type
+  EWindow = (wProducts);
+
+  IFactoryWindows = interface
+    ['{B78DD598-18CC-4A6B-9EBB-E0186F4437FC}']
+
+    function CreateWindow(AWindow: EWindow): TFrame;
+  end;
+
+  TFactoryWindows = class(TInterfacedObject, IFactoryWindows)
+  private
+
+  public
+    class function New: IFactoryWindows;
+
+    function CreateWindow(AWindow: EWindow): TFrame;
+  end;
+
+implementation
+
+{ TFactoryWindows }
+
+class function TFactoryWindows.New: IFactoryWindows;
+begin
+  Result := Self.Create;
+end;
+
+function TFactoryWindows.CreateWindow(AWindow: EWindow): TFrame;
+begin
+  Result := nil;
+
+end;
+
+end.

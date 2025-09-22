@@ -1,0 +1,127 @@
+unit SrLiteORM.WrapCollection;
+
+interface
+
+{$M+}
+
+uses
+  SrLiteORM.Interfaces, RTTI, System.TypInfo;
+
+type
+  TWrapCollection<U: class, constructor> = class(TInterfacedObject, IWrapCollection<U>)
+  private
+    FCollection: U;
+
+    FKey,
+    FValue: PTypeInfo;
+
+    FIsObjlist: Boolean;
+
+    function GetCollection: U;
+
+    function DetectTypes(ACollection: TObject): Boolean;
+    procedure GetGenericsArguments(const AClassName: string);
+  public
+    class function New: IWrapCollection<U>;
+    destructor Destroy; override;
+
+
+    function Clear: IWrapCollection<U>;
+
+    function WrapCollection(ACollection: U): IWrapCollection<U>;
+
+    property Collection: U read GetCollection;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, System.Generics.Collections;
+
+{ TWrapCollection }
+
+class function TWrapCollection<U>.New: IWrapCollection<U>;
+begin
+  Result := Self.Create;
+end;
+
+destructor TWrapCollection<U>.Destroy;
+begin
+  if Assigned(FCollection) then
+      FreeAndNil(FCollection);
+
+  inherited;
+end;
+
+function TWrapCollection<U>.GetCollection: U;
+begin
+  Result := FCollection;
+end;
+
+function TWrapCollection<U>.Clear: IWrapCollection<U>;
+begin
+
+end;
+
+function TWrapCollection<U>.DetectTypes(ACollection: TObject): Boolean;
+var xContext: TRttiContext;
+    XRType  : TRttiType;
+    xName   : string;
+    xArgs   : TArray<TRttiType>;
+begin
+  try
+      {if not Assigned(ACollection) then
+          raise Exception.Create('Coleção não criada, por favor verifique.');}
+
+      xContext := TRttiContext.Create;
+      XRType   := xContext.GetType(ACollection.ClassType);
+      xName    := XRType.Name;
+
+      if (xName.StartsWith('TObjectList')) then
+      begin
+          FIsObjlist := True;
+          FKey := TypeInfo(Integer);
+
+          GetGenericsArguments(xName);
+
+          Result := True;
+      end;
+
+  except on E: Exception do
+      raise Exception.Create(E.Message);
+  end;
+end;
+
+procedure TWrapCollection<U>.GetGenericsArguments(const AClassName: string);
+var xStrBuilder: TStringBuilder;
+    xType: string;
+
+    xContext: TRttiContext;
+    xRType  : TRttiType;
+begin
+  xStrBuilder := TStringBuilder.Create;
+  try
+      xStrBuilder.Append(AClassName);
+
+      if FIsObjlist then
+      begin
+          xType := xStrBuilder.Replace('TObjectList<', EmptyStr).Replace('>', EmptyStr).ToString;
+
+          xContext := TRttiContext.Create;
+          xRType   := xContext.FindType(xType);
+
+          if Assigned(xRType) then
+              FValue := xRType.Handle;
+      end;
+  finally
+      FreeAndNil(xStrBuilder);
+  end;
+end;
+
+function TWrapCollection<U>.WrapCollection(ACollection: U): IWrapCollection<U>;
+begin
+  if DetectTypes(ACollection) then
+      //
+end;
+
+end.

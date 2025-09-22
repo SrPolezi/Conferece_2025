@@ -1,0 +1,676 @@
+unit DAO.SrLiteORM;
+
+interface
+{$M+}
+uses
+  SrLiteORM.Interfaces, SrLiteORM.Data.Interfaces, Rtti, FireDAC.Comp.Client, FireDAC.DApt, System.TypInfo,
+  Generics.Collections, Data.DB;
+
+type
+  TDAOSrLiteORM<T: class, constructor> = class(TInterfacedObject, IDAO<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+
+    function ReturnSQLiteType(ATypeKind: TTypeKind): string;
+    function GetPropValue(AObj: T; const APropName: string): string;
+    function GetPRAGMATableInfo(const ATableName: string): TDictionary<string, IPragmaTableData>;
+    function GetQryValue(ATypeKing: TTypeKind; AQry: TFDQuery; AName: string; APropType: TRttiType): TValue;
+
+    procedure GetData(var ATable: ITableData; AFields: TList<IFieldData>);
+    procedure GetDataFromAttributes(var ATable: ITableData; AFields: TList<IFieldData>;
+      AAtributes: TArray<TCustomAttribute>; AProp: TRttiProperty);
+    procedure GetDataFromProperty(AFields: TList<IFieldData>; AProp: TRttiProperty);
+    procedure GetQueryData(AQry: TFDQuery; ATable: ITableData; AList: TObjectList<T>);
+    procedure GetQueryDataFromAttributes(AQry: TFDQuery; ATable: ITableData; AProp: TRttiProperty;
+      AAtributes: TArray<TCustomAttribute>; var AName: string; out AItem: T; AValue: TValue);
+    procedure GetQueryDataFromProperty(AQry: TFDQuery; AProp: TRttiProperty;
+      var AName: string; out AItem: T; AValue: TValue);
+
+    procedure CreateNewTable(ATableData: ITableData; AFieldsData: TList<IFieldData>; AQry: TFDQuery);
+    procedure AddNewColumns(ATableData: ITableData; AFieldsData: TList<IFieldData>; AQry: TFDQuery);
+  public
+    class function New(const AConnection: TFDConnection): IDAO<T>;
+    constructor Create(const AConnection: TFDConnection);
+    destructor Destroy; override;
+
+    function CreateTable: IDAO<T>;
+    function Drop: IDAO<T>;
+
+    function AddColumn(AField: string; AType: TTypeKind): IDAO<T>;
+    function DropColumn(AField: string): IDAO<T>;
+
+    function Select(const ASQL: string; AList: TObjectList<T> = nil): TObjectList<T>;
+    function Delete(const ASQL: string): TObjectList<T>; overload;
+
+    procedure Insert(AObj: T);
+    procedure Update(AObj: T);
+    procedure Delete(AObj: T); overload;
+  end;
+
+implementation
+
+uses System.SysUtils, SrLiteORM.Attributes, SrLiteORM.Consts, SrLiteORM.Data,
+    System.StrUtils;
+
+{ TDAOSrLiteORM<T> }
+
+class function TDAOSrLiteORM<T>.New(const AConnection: TFDConnection): IDAO<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TDAOSrLiteORM<T>.Create(const AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+end;
+
+destructor TDAOSrLiteORM<T>.Destroy;
+begin
+
+  inherited;
+end;
+
+function TDAOSrLiteORM<T>.ReturnSQLiteType(ATypeKind: TTypeKind): string;
+begin
+  case ATypeKind of
+    tkInteger,
+    tkEnumeration: Result := ' INTEGER ';
+    tkFloat      : Result := ' REAL ';
+    tkString,
+    tkChar,
+    tkWChar,
+    tkLString,
+    tkWString,
+    tkUString    : Result := ' TEXT ';
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.GetData(var ATable: ITableData; AFields: TList<IFieldData>);
+var xProp     : TRttiProperty;
+begin
+  var xContext: TRttiContext;
+  var xType   := xContext.GetType(TypeInfo(T));
+
+  for xProp in xType.GetProperties do
+  begin
+      if Assigned(xProp) then
+      begin
+          var xAttributes := xProp.GetAttributes;
+
+          if Length(xAttributes) > 0 then
+              GetDataFromAttributes(ATable, AFields, xAttributes, xProp)
+          else
+          if ATable.DefaultFields then
+              GetDataFromProperty(AFields, xProp);
+      end;
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.GetDataFromAttributes(var ATable: ITableData; AFields: TList<IFieldData>;
+  AAtributes: TArray<TCustomAttribute>; AProp: TRttiProperty);
+var xField    : IFieldData;
+    xIgnore   : Boolean;
+    xAttribute: TCustomAttribute;
+begin
+  xIgnore := False;
+  xField  := TFieldData.New;
+  for xAttribute in AAtributes do
+  begin
+    If xAttribute is Ignore then
+    begin
+      xIgnore := True;
+      Break;
+    end;
+
+    if xAttribute is TTable then
+    begin
+      ATable.Name         := TTable(xAttribute).Name;
+      ATable.DefaultFields:= TTable(xAttribute).DefaultFields;
+    end
+    else
+    begin
+      if xField.Name.IsEmpty then
+        xField.Name := AProp.Name;
+
+      if xAttribute is TField then
+        xField.Name := TField(xAttribute).Name;
+
+      xField.TType:= AProp.PropertyType.TypeKind;
+
+      if xAttribute is PK then
+        xField.PK := xAttribute is PK;
+
+      if xAttribute is FK then
+      begin
+        xField.FK.TableName := FK(xAttribute).Table;
+        xField.FK.Field     := FK(xAttribute).Field;
+      end;
+
+      if xAttribute is AutoInc then
+        xField.AutoInc := xAttribute is AutoInc;
+
+      if xAttribute is NotNull then
+        xField.NotNull := xAttribute is NotNull;
+    end;
+  end;
+  if not xIgnore then
+    AFields.Add(xField);
+end;
+
+procedure TDAOSrLiteORM<T>.GetDataFromProperty(AFields: TList<IFieldData>; AProp: TRttiProperty);
+var xField: IFieldData;
+begin
+  xField := TFieldData.New;
+
+  xField.Name := AProp.Name;
+  xField.TType:= AProp.PropertyType.TypeKind;
+
+  AFields.Add(xField);
+end;
+
+procedure TDAOSrLiteORM<T>.GetQueryData(AQry: TFDQuery; ATable: ITableData; AList: TObjectList<T>);
+var xItem : T;
+    xValue: TValue;
+    xProp: TRttiProperty;
+    xName: string;
+begin
+  var xContext: TRttiContext;
+  var xType   := xContext.GetType(TypeInfo(T));
+
+  AQry.First;
+  while not AQry.Eof do
+  begin
+    xItem := T.Create;
+
+    for xProp in xType.GetProperties do
+    begin
+      xName := EmptyStr;
+
+      if not Assigned(xProp) then
+        Continue;
+
+      var xAttributes := xProp.GetAttributes;
+
+      if Length(xAttributes) > 0 then
+        GetQueryDataFromAttributes(AQry, ATable, xProp, xAttributes, xName, xItem, xValue)
+      else
+      if ATable.DefaultFields then
+        GetQueryDataFromProperty(AQry, xProp, xName, xItem, xValue);
+    end;
+    AList.Add(xItem);
+    AQry.Next;
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.GetQueryDataFromAttributes(AQry: TFDQuery; ATable: ITableData; AProp: TRttiProperty;
+  AAtributes: TArray<TCustomAttribute>; var AName: string; out AItem: T; AValue: TValue);
+begin
+  for var xAttribute in AAtributes do
+  begin
+    if xAttribute is TTable then
+      Continue;
+
+    AName := AProp.Name;
+
+    if xAttribute is TField then
+      AName := TField(xAttribute).Name;
+
+    if not Assigned(AQry.FindField(AName)) then
+      Continue;
+
+    AValue := GetQryValue(AProp.PropertyType.TypeKind,
+                          AQry,
+                          AName,
+                          AProp.PropertyType);
+    AProp.SetValue(TObject(AItem), AValue);
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.GetQueryDataFromProperty(AQry: TFDQuery; AProp: TRttiProperty;
+  var AName: string; out AItem: T; AValue: TValue);
+begin
+  AName := AProp.Name;
+
+  AValue := GetQryValue(AProp.PropertyType.TypeKind,
+                        AQry,
+                        AName,
+                        AProp.PropertyType);
+  AProp.SetValue(TObject(AItem), AValue);
+end;
+
+function TDAOSrLiteORM<T>.GetQryValue(ATypeKing: TTypeKind; AQry: TFDQuery; AName: string; APropType: TRttiType): TValue;
+begin
+  case ATypeKing of
+      tkInteger, tkEnumeration:
+      begin
+          var xAux:= AQry.FieldByName(AName).AsInteger;
+          Result  := TValue.From<Integer>(xAux);
+      end;
+      tkFloat:
+      begin
+          if APropType.Handle = TypeInfo(TDateTime) then
+          begin
+              var xAux:= AQry.FieldByName(AName).AsString;
+              Result  := TValue.From<TDateTime>(StrToDateTime(xAux));
+          end
+          else
+          begin
+              var xAux:= AQry.FieldByName(AName).AsFloat;
+              Result  := TValue.From<Currency>(xAux);
+          end;
+      end;
+      tkString, tkChar, tkWChar, tkLString, tkWString, tkUString:
+      begin
+          var xAux:= AQry.FieldByName(AName).AsString;
+          Result  := TValue.From<string>(xAux);
+      end;
+  end;
+end;
+
+function TDAOSrLiteORM<T>.GetPropValue(AObj: T; const APropName: string): string;
+begin
+  var xContext: TRttiContext;
+  var xType   := xContext.GetType(TypeInfo(T));
+
+  for var xProp in xType.GetProperties do
+  begin
+      if Assigned(xProp) then
+      begin
+          if xProp.Name = APropName then
+          begin
+              case xProp.PropertyType.TypeKind of
+                        tkInteger,
+                        tkEnumeration: Result := xProp.GetValue(TObject(AObj)).ToString;
+                        tkFloat      :
+                        begin
+                            if xProp.PropertyType.Handle = TypeInfo(TDateTime) then
+                                Result := QuotedStr(xProp.GetValue(TObject(AObj)).ToString)
+                            else
+                                Result := xProp.GetValue(TObject(AObj)).ToString.Replace(',', '.');
+                        end;
+                        tkString,
+                        tkChar,
+                        tkWChar,
+                        tkLString,
+                        tkWString,
+                        tkUString    : Result := QuotedStr(xProp.GetValue(TObject(AObj)).ToString);
+              end;
+
+              Exit;
+          end;
+      end;
+  end;
+end;
+
+function TDAOSrLiteORM<T>.GetPRAGMATableInfo(const ATableName: string): TDictionary<string, IPragmaTableData>; 
+var xSQL: string;
+begin
+  Result := TDictionary<string, IPragmaTableData>.Create;
+  var xQry    := TFDQuery.Create(nil);
+  try
+      xQry.Connection := FConnection;
+
+      xSQL := Format(cPRAGMAINFOTABLE, [ATableName]);
+      
+      xQry.Open(xSQL);
+
+      xQry.First;
+      while not xQry.Eof do
+      begin  
+          var xItem  := TPragmaTableInfo.New;
+
+          xItem.Cid       := xQry.FieldByName('cid').AsInteger;
+          xItem.Name      := xQry.FieldByName('name').AsString;
+          xItem.TType     := xQry.FieldByName('type').AsString;
+          xItem.NotNull   := xQry.FieldByName('notnull').AsInteger = 1;
+
+          if xQry.FieldByName('dflt_value').IsNull then
+              xItem.dflt_value := 0
+          else
+              xItem.dflt_value := xQry.FieldByName('dflt_value').AsFloat;    
+          
+          xItem.PK := xQry.FieldByName('pk').AsInteger;
+
+          Result.Add(xItem.Name, xItem);
+      
+          xQry.Next;
+      end;
+  finally
+      FreeAndNil(xQry);
+  end;
+end;                                    
+
+function TDAOSrLiteORM<T>.CreateTable: IDAO<T>;
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL: string;
+begin
+  xTableData := TTableData.New;
+
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+
+      xSQL := Format(cTABLEEXISTS, [xTableData.Name]);
+
+      xQry.Open(xSQL);
+
+      if xQry.IsEmpty then
+          CreateNewTable(xTableData, xFieldsData, xQry)
+      else
+          AddNewColumns(xTableData, xFieldsData, xQry);
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;  
+end;
+
+procedure TDAOSrLiteORM<T>.CreateNewTable(ATableData: ITableData; AFieldsData: TList<IFieldData>;
+  AQry: TFDQuery);
+var xSQL, xSQLFields: string;
+begin
+  xSQL := cCREATETABLE + ATableData.Name + ' ( ';
+
+  for var I := 0 to Pred(AFieldsData.Count) do
+  begin
+      xSQLFields := xSQLFields + AFieldsData[I].Name + ' ' + ReturnSQLiteType(AFieldsData[I].TType);
+
+      if AFieldsData[I].PK then
+          xSQLFields := xSQLFields + cPK;
+
+      if AFieldsData[I].AutoInc then
+          xSQLFields := xSQLFields + cAutoInc;
+
+      if AFieldsData[I].NotNull then
+          xSQLFields := xSQLFields + cNotNull;
+
+      if I < Pred(AFieldsData.Count) then
+          xSQLFields := xSQLFields + ', ';
+  end;
+
+  xSQLFields := xSQLFields + '<,>';
+
+  for var I := 0 to Pred(AFieldsData.Count) do
+  begin
+      if not AFieldsData[I].FK.TableName.IsEmpty then
+      begin
+          xSQLFields := xSQLFields.Replace('<,>', ', ');
+          var xFk    := Format(cFK, [AFieldsData[I].Name, AFieldsData[I].FK.TableName, AFieldsData[I].FK.Field]);
+          xSQLFields := xSQLFields + xFk + '<,>';
+      end;    
+  end;
+
+  xSQLFields := xSQLFields.Replace('<,>', EmptyStr);  
+  
+  xSQL := xSQL + xSQLFields + ' )';
+
+  AQry.ExecSQL(xSQL);
+end;
+
+procedure TDAOSrLiteORM<T>.AddNewColumns(ATableData: ITableData; AFieldsData: TList<IFieldData>;
+  AQry: TFDQuery);
+var xSQL: string;
+begin
+  var xPragmaInfo := GetPRAGMATableInfo(ATableData.Name);
+  try
+      for var xField in AFieldsData do
+      begin
+          if not xPragmaInfo.ContainsKey(xField.Name) then
+          begin
+              xSQL := cALTERTABLE + ATableData.Name + cADDCOLUMN + xField.Name + ' ' + ReturnSQLiteType(xField.TType);
+
+              AQry.ExecSQL(xSQL);
+          end;
+      end;
+  finally
+      FreeAndNil(xPragmaInfo);
+  end;
+end;
+
+function TDAOSrLiteORM<T>.Drop: IDAO<T>;
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL: string;
+begin
+  xTableData  := TTableData.New;
+
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;      
+
+      xSQL := cDROPTABLE + xTableData.Name;
+
+      xQry.ExecSQL(xSQL);    
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+function TDAOSrLiteORM<T>.AddColumn(AField: string; AType: TTypeKind): IDAO<T>;
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL: string;
+begin
+  xTableData  := TTableData.New;
+
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;      
+
+      xSQL := cALTERTABLE + xTableData.Name + cADDCOLUMN + AField + ' ' + ReturnSQLiteType(AType);
+
+      xQry.ExecSQL(xSQL);    
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+function TDAOSrLiteORM<T>.DropColumn(AField: string): IDAO<T>;
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL: string;
+begin
+  xTableData  := TTableData.New;
+
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+
+      xSQL := cALTERTABLE + xTableData.Name + cDROPCOLUMN + AField + ' ';
+
+      xQry.ExecSQL(xSQL);
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+function TDAOSrLiteORM<T>.Select(const ASQL: string; AList: TObjectList<T>): TObjectList<T>;
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+begin
+  Result := nil;
+
+  if not Assigned(AList) then
+      Result := TObjectList<T>.Create;
+
+  xTableData  := TTableData.New;
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+      xQry.SQL.Clear;
+
+      var xSelect := Format(ASQL, [xTableData.Name]);
+
+      xQry.Open(xSelect);
+
+      if not xQry.IsEmpty then
+      begin
+          if Assigned(AList) then
+              GetQueryData(xQry, xTableData, AList)
+          else
+              GetQueryData(xQry, xTableData, Result);
+      end;
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+function TDAOSrLiteORM<T>.Delete(const ASQL: string): TObjectList<T>;
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xDelete    : string;
+begin
+  Result := nil;
+
+  xTableData  := TTableData.New;
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+      xQry.SQL.Clear;
+
+      xDelete := Format(ASQL, [xTableData.Name]);
+
+      FConnection.StartTransaction;
+      xQry.ExecSQL(xDelete);
+
+  finally
+      FConnection.Commit;
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.Insert(AObj: T);
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL       : string;
+begin
+  xTableData  := TTableData.New;
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+      xQry.SQL.Clear;
+
+      xSQL := Format(cINSERT, [xTableData.Name]) + '( ';
+
+      for var I := 0 to Pred(xFieldsData.Count) do
+      begin
+          if not xFieldsData[I].PK then   
+              xSQL := xSQL + xFieldsData[I].Name + IfThen(I < Pred(xFieldsData.Count), ', ', ' )');
+      end;
+
+      xSQL := xSQL + cVALUES + '( ';
+
+      for var I := 0 to Pred(xFieldsData.Count) do
+      begin
+          if not xFieldsData[I].PK then
+              xSQL := xSQL + GetPropValue(AObj, xFieldsData[I].Name) + IfThen(I < Pred(xFieldsData.Count), ', ', ' )');
+      end;
+         
+      xQry.ExecSQL(xSQL);
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.Update(AObj: T);
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL       : string;
+begin
+  xTableData  := TTableData.New;
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+      xQry.SQL.Clear;
+
+      xSQL := Format(cUPDATE, [xTableData.Name]) + cSET;
+
+      for var I := 0 to Pred(xFieldsData.Count) do
+      begin
+          if not xFieldsData[I].PK then   
+              xSQL := xSQL                                                + 
+                      xFieldsData[I].Name                                 +
+                      cEQUALS                                             + 
+                      GetPropValue(AObj, xFieldsData[I].Name)             +
+                      IfThen(I < Pred(xFieldsData.Count), ', ', EmptyStr);
+      end;
+
+      for var I := 0 to Pred(xFieldsData.Count) do
+      begin
+          if xFieldsData[I].PK then
+          begin
+              xSQL := xSQL + cWHERE + xFieldsData[I].Name + cEQUALS + GetPropValue(AObj, xFieldsData[I].Name);
+              Break;
+          end;
+      end;      
+         
+      xQry.ExecSQL(xSQL);      
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+procedure TDAOSrLiteORM<T>.Delete(AObj: T);
+var xTableData : ITableData;
+    xFieldsData: TList<IFieldData>;
+    xSQL, xWhere       : string;
+begin
+  xTableData  := TTableData.New;
+  var xQry    := TFDQuery.Create(nil);
+  xFieldsData := TList<IFieldData>.Create;
+  try
+      GetData(xTableData, xFieldsData);
+
+      xQry.Connection := FConnection;
+      xQry.SQL.Clear;
+
+      for var I := 0 to Pred(xFieldsData.Count) do
+      begin
+          if xFieldsData[I].PK then
+          begin   
+              xWhere := cWHERE + xFieldsData[I].Name + cEQUALS + GetPropValue(AObj, xFieldsData[I].Name);
+              Break;
+          end;
+      end;
+
+      xSQL := Format(cDELETE, [xTableData.Name, xWhere]);
+
+      xQry.ExecSQL(xSQL);      
+  finally
+      FreeAndNil(xQry);
+      FreeAndNil(xFieldsData);
+  end;
+end;
+
+end.

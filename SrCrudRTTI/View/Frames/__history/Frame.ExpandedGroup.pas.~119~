@@ -1,0 +1,115 @@
+unit Frame.ExpandedGroup;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
+  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, FMX.Objects,
+  System.Skia, FMX.Skia, FMX.Layouts, FMX.Controls.Presentation, FMX.MultiView, FMX.Ani;
+
+type
+  TfrExpandedGroup = class(TFrame)
+    recBgHeaderGroup: TRectangle;
+    sklblTitile: TSkLabel;
+    layBtns: TLayout;
+    SKBtnClose: TSkAnimatedImage;
+    SKBtnExpand: TSkAnimatedImage;
+    recBgGroup: TRectangle;
+    layGroup: TLayout;
+    mvwGroup: TMultiView;
+    fltAnimationOpacity: TFloatAnimation;
+    procedure SKBtnCloseClick(Sender: TObject);
+    procedure layBtnsClick(Sender: TObject);
+    procedure fltAnimationOpacityFinish(Sender: TObject);
+    procedure SKBtnExpandClick(Sender: TObject);
+  private
+    { Private declarations }
+    FIsExpanded: Boolean;
+
+    procedure SetParamsFadeAnimation(AFadeOut: Boolean = False);
+    procedure ControlGroup;
+    function GetIsExpanded: Boolean;
+  public
+    { Public declarations }
+    constructor Create(AOwner: TComponent); override;
+
+    property IsExpanded: Boolean Read GetIsExpanded;
+  end;
+
+implementation
+
+uses
+  FMX.MultiView.Types;
+
+{$R *.fmx}
+
+constructor TfrExpandedGroup.Create(AOwner: TComponent);
+begin
+  inherited;
+  SKBtnExpand.Visible := True;
+  SKBtnClose.Visible  := False;
+end;
+
+function TfrExpandedGroup.GetIsExpanded: Boolean;
+begin
+  Result := FIsExpanded;
+end;
+
+procedure TfrExpandedGroup.SetParamsFadeAnimation(AFadeOut: Boolean);
+begin
+  if AFadeOut then
+  begin
+    fltAnimationOpacity.StartValue    := 1;
+    fltAnimationOpacity.StopValue     := 0;
+    fltAnimationOpacity.AnimationType := TAnimationType.Out;
+    fltAnimationOpacity.Delay         := 1;
+  end
+  else
+  begin
+    fltAnimationOpacity.StartValue    := 0;
+    fltAnimationOpacity.StopValue     := 1;
+    fltAnimationOpacity.Delay         := 1.5;
+    fltAnimationOpacity.AnimationType := TAnimationType.In;
+  end;
+end;
+
+procedure TfrExpandedGroup.fltAnimationOpacityFinish(Sender: TObject);
+begin
+  ControlGroup;
+end;
+
+procedure TfrExpandedGroup.ControlGroup;
+begin
+  if not FIsExpanded then
+    mvwGroup.HideMaster;
+
+  SKBtnExpand.Visible := not mvwGroup.IsShowed;
+  SKBtnClose.Visible  := mvwGroup.IsShowed;
+end;
+
+procedure TfrExpandedGroup.layBtnsClick(Sender: TObject);
+begin
+  if SKBtnExpand.Visible then
+    SKBtnExpandClick(Sender)
+  else
+    SKBtnCloseClick(Sender);
+end;
+
+procedure TfrExpandedGroup.SKBtnCloseClick(Sender: TObject);
+begin
+  FIsExpanded := False;
+
+  SetParamsFadeAnimation(True);
+  fltAnimationOpacity.Start;
+end;
+
+procedure TfrExpandedGroup.SKBtnExpandClick(Sender: TObject);
+begin
+  FIsExpanded := True;
+
+  SetParamsFadeAnimation;
+  mvwGroup.ShowMaster;
+  fltAnimationOpacity.Start;
+end;
+
+end.

@@ -1,0 +1,43 @@
+unit Controller.SrLiteORM;
+
+interface
+
+uses
+  SrLiteORM.Interfaces, FireDAC.Comp.Client;
+
+type
+  TControllerSrLiteORM<T: class, constructor> = class(TInterfacedObject, IController<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+
+    procedure SetConnection(const Value: TFDConnection);
+  public
+    class function New: IController<T>;
+
+    function SQL: ISQL<T>;
+
+    property Connection: TFDConnection write SetConnection;
+  end;
+
+implementation
+
+uses SrLiteORM.SQL;
+
+{ TControllerSrSQLiteORM<T> }
+
+class function TControllerSrLiteORM<T>.New: IController<T>;
+begin
+  Result := Self.Create;
+end;
+
+procedure TControllerSrLiteORM<T>.SetConnection(const Value: TFDConnection);
+begin
+  FConnection := Value;
+end;
+
+function TControllerSrLiteORM<T>.SQL: ISQL<T>;
+begin
+  Result := TSQLSrLiteORM<T>.New;
+end;
+
+end.

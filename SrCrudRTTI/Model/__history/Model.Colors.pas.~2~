@@ -1,0 +1,43 @@
+unit Model.Colors;
+
+interface
+
+uses
+  System.UITypes;
+
+type
+  TColors = class sealed
+  private
+    FText            : TAlphaColor;
+    FBrigtherGradient: TAlphaColor;
+    FDarkerGradient  : TAlphaColor;
+
+    function GetText: TAlphaColor;
+    function GetBrigtherGradient: TAlphaColor;
+    function GetDarkerGradient: TAlphaColor;
+  public
+    property Text            : TAlphaColor read GetText;
+    property BrigtherGradient: TAlphaColor read GetBrigtherGradient;
+    property DarkerGradient  : TAlphaColor read GetDarkerGradient;
+  end;
+
+implementation
+
+{ TCollors }
+
+function TCollors.GetText: TAlphaColor;
+begin
+  Result := FText;
+end;
+
+function TCollors.GetBrigtherGradient: TAlphaColor;
+begin
+  Result := FBrigtherGradient;
+end;
+
+function TCollors.GetDarkerGradient: TAlphaColor;
+begin
+  Result := FDarkerGradient;
+end;
+
+end.

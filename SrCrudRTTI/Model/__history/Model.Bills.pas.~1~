@@ -1,0 +1,149 @@
+unit Model.Bills;
+
+interface
+
+uses
+  Model.Category.Facade;
+
+type
+  TBills = class
+  private
+    FId: Integer;
+    FFK: Integer;
+    FDescription: string;
+    FValue: Currency;
+    FFixed: Boolean;
+    FInactive: Boolean;
+    FCategory: TCategoryFacade;
+
+    function GetId: Integer;
+    function GetFK: Integer;
+    function GetDescription: string;
+    function GetValue: Currency;
+    function GetFixed: Boolean;
+    function GetInactive: Boolean;
+    function GetCategory: TCategoryFacade;
+
+    procedure SetId(const Value: Integer);
+    procedure SetDescription(const Value: string);
+    procedure SetValue(const Value: Currency);
+    procedure SetFixed(const Value: Boolean);
+    procedure SetFK(const Value: Integer);
+    procedure SetCategory(const Value: TCategoryFacade);
+    procedure SetInactive(const Value: Boolean);
+  protected
+    procedure Assign(aBill: TBills);
+  public
+    constructor Create;
+    destructor Destroy; override;
+
+    property Id: Integer               read GetId          write SetId;
+    property FK: Integer               read GetFK          write SetFK;
+    property Description: string       read GetDescription write SetDescription;
+    property Value: Currency           read GetValue       write SetValue;
+    property Fixed: Boolean            read GetFixed       write SetFixed;
+    property Inactive: Boolean         read GetInactive    write SetInactive;
+    property Category: TCategoryFacade read GetCategory    write SetCategory;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+{ TBills }
+
+constructor TBills.Create;
+begin
+  FCategory := TCategoryFacade.Create;
+end;
+
+destructor TBills.Destroy;
+begin
+  if Assigned(FCategory) then
+    FreeAndNil(FCategory);
+  inherited;
+end;
+
+procedure TBills.Assign(aBill: TBills);
+begin
+  FId         := aBill.Id;
+  FFK         := aBill.FK;
+  FDescription:= aBill.Description;
+  FValue      := aBill.Value;
+  FFixed      := aBill.Fixed;
+
+  FCategory.Assign(aBill.Category);
+end;
+
+function TBills.GetId: Integer;
+begin
+  Result := FId;
+end;
+
+function TBills.GetFK: Integer;
+begin
+  Result := FFK;
+end;
+
+function TBills.GetDescription: string;
+begin
+  Result := FDescription;
+end;
+
+function TBills.GetValue: Currency;
+begin
+  Result := FValue;
+end;
+
+function TBills.GetFixed: Boolean;
+begin
+  Result := FFixed;
+end;
+
+function TBills.GetCategory: TCategoryFacade;
+begin
+  Result := FCategory;
+end;
+
+function TBills.GetInactive: Boolean;
+begin
+  Result := FInactive;
+end;
+
+procedure TBills.SetId(const Value: Integer);
+begin
+  FId := Value;
+end;
+
+procedure TBills.SetFK(const Value: Integer);
+begin
+  FFK := Value;
+end;
+
+procedure TBills.SetDescription(const Value: string);
+begin
+  FDescription := Value;
+end;
+
+procedure TBills.SetValue(const Value: Currency);
+begin
+  FValue := Value;
+end;
+
+procedure TBills.SetFixed(const Value: Boolean);
+begin
+  FFixed := Value;
+end;
+
+procedure TBills.SetInactive(const Value: Boolean);
+begin
+  FInactive := Value;
+end;
+
+procedure TBills.SetCategory(const Value: TCategoryFacade);
+begin
+  FCategory := Value;
+end;
+
+end.

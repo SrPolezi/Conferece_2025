@@ -1,0 +1,171 @@
+unit SrLiteORM.AttributeData;
+
+interface
+
+uses
+  SrLiteORM.Interfaces;
+
+type
+  TTableData = class(TInterfacedObject, ITableData)
+  private
+    FName: string;
+    FDefaultFields: Boolean;
+
+    function GetName: string;
+    function GetDefaultFields: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetDefaultFields(const Value: Boolean);
+  public
+    class function New: ITableData;
+
+    property Name         : string  read GetName          write SetName;
+    property DefaultFields: Boolean read GetDefaultFields write SetDefaultFields;
+  end;
+
+  TFKData = class(TInterfacedObject, IFKData)
+  private
+    FTableName: string;
+    FField: string;
+
+    function GetTableName: string;
+    function GetField: string;
+
+    procedure SetTableName(const Value: string);
+    procedure SetField(const Value: string);
+  public
+    class function New: IFKData;
+
+    property TableName: string read GetTableName write SetTableName;
+    property Field    : string read GetField     write SetField;
+  end;
+
+  TFieldData = class(TInterfacedObject, IFieldData)
+  private
+    FName: string;
+    FFK: IFKData;
+    FNotNull: Boolean;
+    FTType: TTypeKind;
+    FAutoInc: Boolean;
+    FPK: Boolean;
+    FIgnore: Boolean;
+
+    function GetAutoInc: Boolean;
+    function GetFK: IFKData;
+    function GetIgnore: Boolean;
+    function GetName: string;
+    function GetNotNull: Boolean;
+    function GetPK: Boolean;
+    function GetTType: TTypeKind;
+
+  public
+    class function New: IFieldData;
+
+    property Name   : string    read GetName    write FName;
+    property TType  : TTypeKind read GetTType   write FTType;
+    property PK     : Boolean   read GetPK      write FPK;
+    property FK     : IFKData   read GetFK      write FFK;
+    property AutoInc: Boolean   read GetAutoInc write FAutoInc;
+    property NotNull: Boolean   read GetNotNull write FNotNull;
+    property Ignore : Boolean   read GetIgnore  write FIgnore;
+  end;
+
+implementation
+
+{ TTableData }
+
+class function TTableData.New: ITableData;
+begin
+  Result := Self.Create;
+end;
+
+function TTableData.GetName: string;
+begin
+  Result := FName;
+end;
+
+function TTableData.GetDefaultFields: Boolean;
+begin
+  Result := FDefaultFields;
+end;
+
+procedure TTableData.SetName(const Value: string);
+begin
+  FName := Value;
+end;
+
+procedure TTableData.SetDefaultFields(const Value: Boolean);
+begin
+  FDefaultFields := Value;
+end;
+
+{ TFKData }
+
+class function TFKData.New: IFKData;
+begin
+  Result := Self.Create;
+end;
+
+function TFKData.GetTableName: string;
+begin
+  Result := FTableName;
+end;
+
+function TFKData.GetField: string;
+begin
+  Result := FField;
+end;
+
+procedure TFKData.SetTableName(const Value: string);
+begin
+  FTableName := Value;
+end;
+
+procedure TFKData.SetField(const Value: string);
+begin
+  FField := Value;
+end;
+
+{ TFieldData }
+
+class function TFieldData.New: IFieldData;
+begin
+  Result := Self.Create;
+end;
+
+function TFieldData.GetName: string;
+begin
+  Result := FName;
+end;
+
+function TFieldData.GetTType: TTypeKind;
+begin
+  Result := FTType;
+end;
+
+function TFieldData.GetAutoInc: Boolean;
+begin
+  Result := FAutoInc;
+end;
+
+function TFieldData.GetFK: IFKData;
+begin
+  Result := FFK;
+end;
+
+function TFieldData.GetIgnore: Boolean;
+begin
+  Result := FIgnore;
+end;
+
+function TFieldData.GetNotNull: Boolean;
+begin
+  Result := FNotNull;
+end;
+
+function TFieldData.GetPK: Boolean;
+begin
+  Result := FPK;
+end;
+
+end.

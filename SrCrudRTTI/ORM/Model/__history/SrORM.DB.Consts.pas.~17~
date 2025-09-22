@@ -1,0 +1,51 @@
+unit SrORM.DB.Consts;
+
+interface
+
+  const
+    {$REGION ' General '}
+    cCREATETABLE= ' CREATE TABLE %s ( %s )';
+    cALTERTABLE = ' ALTER TABLE ';
+    cADDCOLUMN  = ' ALTER TABLE %s ADD COLUMN %s ';
+    cDROPCOLUMN = ' DROP COLUMN ';
+
+    cSELECT     = ' SELECT %s FROM %s %s %s %s';
+    cFROM       = ' FROM ';
+    cWHERE      = ' WHERE ';
+    cOrderBy    = ' Order By ';
+
+    cEQUALS     = ' = ';
+
+    cINSERT     = ' INSERT INTO %s ( %s ) VALUES ( %s ) ';
+    cVALUES     = ' VALUES ';
+
+    cUPDATE     = ' UPDATE %s SET %s WHERE %s ';
+    cSET        = ' SET ';
+
+    cDELETE     = ' DELETE FROM %s %s ';
+
+    cSeparator  = '<,>';
+    {$ENDREGION}
+
+    {$REGION ' Firebird '}
+
+    {$ENDREGION}
+
+    {$REGION ' SQLite '}
+    cDROPTABLE  = ' DROP TABLE IF EXISTS ';
+    cDROPTABLE_SQLITE  = ' DROP TABLE IF EXISTS %s ';
+
+    cPK         = ' PRIMARY KEY ';
+    cFK         = ' FOREIGN KEY(%s) REFERENCES %s(%s) ';
+    cAutoInc    = ' AUTOINCREMENT ';
+    cNotNull    = ' NOT NULL ';
+
+    cTABLEEXISTS      = '''
+                       SELECT name FROM sqlite_master
+                       WHERE type = 'table' AND name = '%s'
+                      ''';
+    {$ENDREGION}
+
+implementation
+
+end.

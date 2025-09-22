@@ -1,0 +1,55 @@
+unit Frame.Grid.Tables;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
+  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, FMX.Objects,
+  FMX.Layouts, Model.Tables.Interfaces;
+
+type
+  TFrGridTables = class(TFrame, IObserverTable)
+    layGrid: TLayout;
+    layInfoTable: TLayout;
+    recInfoTable: TRectangle;
+    txtInfoTable: TText;
+    recBgTables: TRectangle;
+    tmrTables: TTimer;
+    procedure tmrTablesTimer(Sender: TObject);
+    procedure recBgTablesResize(Sender: TObject);
+  private
+    { Private declarations }
+    FHeight: Integer;
+    FWidth : Integer;
+
+    FController: IControllerTables;
+  public
+    { Public declarations }
+
+  end;
+
+implementation
+
+uses
+  Controller.Tables;
+
+{$R *.fmx}
+
+{ TFrGridTables }
+
+procedure TFrGridTables.recBgTablesResize(Sender: TObject);
+begin
+  FHeight := Trunc(recBgTables.Height);
+  FWidth  := Trunc(recBgTables.Width);
+
+  tmrTables.Enabled := True;
+end;
+
+procedure TFrGridTables.tmrTablesTimer(Sender: TObject);
+begin
+  tmrTables.Enabled := False;
+
+  FController := TControllerTables.New(FWidth, FHeight, recBgTables).PopulateTables;
+end;
+
+end.

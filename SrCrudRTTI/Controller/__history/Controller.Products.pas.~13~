@@ -1,0 +1,83 @@
+unit Controller.Products;
+
+interface
+
+uses
+  Model.Products.Interfaces, System.Generics.Collections, Model.Product,
+  System.SysUtils;
+
+type
+  TControllerProducts = class sealed(TInterfacedObject, IControllerProducts)
+  private
+    FProduct : TProduct;
+    FProducts: TDictionary<Integer, TProduct>;
+
+    function GetProducts: TDictionary<Integer, TProduct>;
+  public
+    class function New: IControllerProducts;
+    constructor Create;
+    destructor Destroy; override;
+
+    function Assign(const ADescription: string; const AValue: Currency): IControllerProducts;
+    function Save: IControllerProducts;
+    function GetProductById(AId: Integer): IControllerProducts;
+
+    property Products: TDictionary<Integer, TProduct> read GetProducts;
+  end;
+
+implementation
+
+{ TControllerProducts }
+
+class function TControllerProducts.New: IControllerProducts;
+begin
+  Result := Self.Create;
+end;
+
+constructor TControllerProducts.Create;
+begin
+  FProduct := TProduct.Create;
+end;
+
+destructor TControllerProducts.Destroy;
+begin
+  if Assigned(FProduct) then
+      FreeAndNil(FProduct);
+
+  if Assigned(FProducts) then
+      FreeAndNil(FProducts);
+
+  inherited;
+end;
+
+function TControllerProducts.Assign(const ADescription: string;
+  const AValue: Currency): IControllerProducts;
+begin
+  FProduct.Description := ADescription;
+  FProduct.Value       := AValue;
+
+  Result := Self;
+end;
+
+function TControllerProducts.GetProductById(AId: Integer): IControllerProducts;
+begin
+  FProduct.Id := AId;
+  FProduct.GetProductById;
+end;
+
+function TControllerProducts.GetProducts: TDictionary<Integer, TProduct>;
+begin
+  if not Assigned(FProducts) then
+      FProducts := FProduct.GetProducts;
+
+  Result := FProducts;
+end;
+
+function TControllerProducts.Save: IControllerProducts;
+begin
+  FProduct.Save;
+
+  Result := Self;
+end;
+
+end.

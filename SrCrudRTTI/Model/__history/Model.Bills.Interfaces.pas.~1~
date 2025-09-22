@@ -1,0 +1,53 @@
+unit Model.Bills.Interfaces;
+
+interface
+
+uses
+  System.Generics.Collections, Model.Bills.Payable, Model.Bills.Receivable,
+  System.Classes, System.SysUtils;
+
+type
+  IControllerBillsPayable = interface
+    ['{80656C22-60CF-42A6-B211-158CFE34A40C}']
+
+    function GetBills: TObjectList<TBillsPayable>;
+    function GetBill: TBillsPayable;
+
+    function Validate: IControllerBillsPayable;
+    function Save: IControllerBillsPayable;
+    function Inactivate(const aId: Integer): IControllerBillsPayable;
+    function Load(AId: Integer): IControllerBillsPayable;
+    function ShowListOfCategories(AOwner: TComponent; ACategoryAlreadyIncluded: TStringBuilder): IControllerBillsPayable;
+
+    function Assign(aDescription: string; aValue: Currency; aFixedExpense, aInstallments: Boolean;
+                    aNumberOfInstallments: string;
+                    aIdCategory: Integer): IControllerBillsPayable; overload;
+    function Assign(aBill: TBillsPayable): IControllerBillsPayable; overload;
+
+    property Bills: TObjectList<TBillsPayable> read GetBills;
+    property Bill: TBillsPayable read GetBill;
+  end;
+
+  IControllerBillsReceivable = interface
+    ['{80656C22-60CF-42A6-B211-158CFE34A40C}']
+
+    function GetBills: TObjectList<TBillsReceivable>;
+    function GetBill: TBillsReceivable;
+
+    function Validate: IControllerBillsReceivable;
+    function Save: IControllerBillsReceivable;
+    function Delete(const aId: Integer): IControllerBillsReceivable;
+    function Load(AId: Integer): IControllerBillsReceivable;
+    function ShowListOfCategories(AOwner: TComponent; ACategoryAlreadyIncluded: TStringBuilder): IControllerBillsReceivable;
+
+    function Assign(aDescription: string; aValue: Currency;
+                    aFixed, aFixedValue: Boolean; aIdCategory: Integer): IControllerBillsReceivable; overload;
+    function Assign(aBill: TBillsReceivable): IControllerBillsReceivable; overload;
+
+    property Bills: TObjectList<TBillsReceivable> read GetBills;
+    property Bill: TBillsReceivable read GetBill;
+  end;
+
+implementation
+
+end.

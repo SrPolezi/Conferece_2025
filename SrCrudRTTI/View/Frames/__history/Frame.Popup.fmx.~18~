@@ -1,0 +1,48 @@
+object FrPopupMessages: TFrPopupMessages
+  Align = Client
+  Cursor = crHandPoint
+  Size.Width = 640.000000000000000000
+  Size.Height = 71.000000000000000000
+  Size.PlatformDefault = False
+  object recBg: TRectangle
+    Align = Client
+    Fill.Color = xFFEBE26C
+    Size.Width = 640.000000000000000000
+    Size.Height = 71.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Kind = None
+    XRadius = 20.000000000000000000
+    YRadius = 20.000000000000000000
+    object shBgPopup: TShadowEffect
+      Distance = 3.000000000000000000
+      Direction = 45.000000000000000000
+      Softness = 0.300000011920929000
+      Opacity = 0.600000023841857900
+      ShadowColor = xFF979797
+    end
+    object lblMessage: TLabel
+      Align = Client
+      StyledSettings = [Family]
+      Locked = True
+      Margins.Right = 5.000000000000000000
+      Size.Width = 635.000000000000000000
+      Size.Height = 71.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 13.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.FontColor = claWhite
+      TextSettings.HorzAlign = Trailing
+      TextSettings.Trimming = None
+      Text = 'Mensagem Popup'
+      TabOrder = 0
+    end
+    object flAnimationOpacity: TFloatAnimation
+      Delay = 0.300000011920929000
+      Duration = 0.500000000000000000
+      OnFinish = flAnimationOpacityFinish
+      PropertyName = 'Opacity'
+      StartValue = 1.000000000000000000
+      StopValue = 0.000000000000000000
+    end
+  end
+end

@@ -1,0 +1,65 @@
+unit DTO.Product;
+
+interface
+
+uses
+  SrLiteORM.Attributes;
+
+type
+  TProductTable = class
+  private
+    FId: Integer;
+    FDescription: string;
+    FValue: Currency;
+
+    function GetId: Integer;
+    function GetDescription: string;
+    function GetValue: Currency;
+
+    procedure SetId(const Value: Integer);
+    procedure SetDescription(const Value: string);
+    procedure SetValue(const Value: Currency);
+  public
+    [TTable('Product', True)]
+
+    [PK, AutoInc]
+    property Id: Integer         read GetId          write SetId;
+    property Description: string read GetDescription write SetDescription;
+    property Value: Currency     read GetValue       write SetValue;
+  end;
+
+implementation
+
+{ TProductTable }
+
+function TProductTable.GetId: Integer;
+begin
+  Result := FId;
+end;
+
+function TProductTable.GetDescription: string;
+begin
+  Result := FDescription;
+end;
+
+function TProductTable.GetValue: Currency;
+begin
+  Result := FValue;
+end;
+
+procedure TProductTable.SetId(const Value: Integer);
+begin
+  FId := Value;
+end;
+
+procedure TProductTable.SetDescription(const Value: string);
+begin
+  FDescription := Value;
+end;
+
+procedure TProductTable.SetValue(const Value: Currency);
+begin
+  FValue := Value;
+end;
+
+end.

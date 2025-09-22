@@ -1,0 +1,126 @@
+unit SrORM.Data.TableMetadata;
+
+interface
+
+uses
+  System.Generics.Collections, FireDAC.Comp.Client;
+
+type
+  ITableMetadata = interface
+    ['{583F115E-27E8-40AC-9371-358A5A24CC25}']
+    function GetName: string;
+    function GetTType: string;
+
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: string);
+
+    property Name     : string read GetName    write SetName;
+    property TType    : string read GetTType   write SetTType;
+  end;
+
+  TTableMetadata = class sealed(TInterfacedObject, ITableMetadata)
+  private
+    FName: string;
+    FTType: string;
+    FFieldName: string;
+    FDriveName: string;
+
+    function GetName: string;
+    function GetTType: string;
+
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: string);
+  public
+    class function New: ITableMetadata;
+
+    property Name     : string read GetName    write SetName;
+    property TType    : string read GetTType   write SetTType;
+
+    property FieldName: string read FFieldName write FFieldName;
+    property DriveName: string read FDriveName write FDriveName;
+
+    procedure PopulateMetadata(AFDMetaInfo: TFDMetaInfoQuery; ATTableMetadata: TTableMetadata);
+
+    function GetTableMetadata(const ATableName: string;
+      AConnection: TFDConnection): TDictionary<string, ITableMetadata>;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, FireDAC.Phys.Intf, Data.DB;
+
+{ TTableMetadata }
+
+class function TTableMetadata.New: ITableMetadata;
+begin
+  Result := Self.Create;
+end;
+
+function TTableMetadata.GetName: string;
+begin
+  Result := FName;
+
+  if FDriveName = 'Sqlite' then
+    FFieldName := 'name';
+end;
+
+function TTableMetadata.GetTType: string;
+begin
+  Result := FTType;
+
+  if FDriveName = 'Sqlite' then
+    FFieldName := 'type';
+end;
+
+procedure TTableMetadata.SetName(const Value: string);
+begin
+  FName := Value;
+end;
+
+procedure TTableMetadata.SetTType(const Value: string);
+begin
+  FTType := Value;
+end;
+
+function TTableMetadata.GetTableMetadata(const ATableName: string;
+  AConnection: TFDConnection): TDictionary<string, ITableMetadata>;
+var xFDMetaInfo: TFDMetaInfoQuery;
+begin
+  Result := nil;
+  xFDMetaInfo := TFDMetaInfoQuery.Create(nil);
+  try
+    xFDMetaInfo.Connection   := AConnection;
+    xFDMetaInfo.MetaInfoKind := mkTableFields;
+    xFDMetaInfo.Table.Name   := ATableName;
+
+    xFDMetaInfo.Open;
+
+    if not xFDMetaInfo.IsEmpty then
+    begin
+      Result := TDictionary<string, ITableMetadata>.Create;
+
+      var xMetaInfo := TTableMetadata.New;
+
+      FDriveName := AConnection.DriverName;
+      PopulateMetadata(xFDMetaInfo, xMetaInfo);
+
+      if not xMetaInfo.Name.Trim.IsEmpty then
+      begin
+        Result.AddOrSetValue(xMetaInfo.Name, xMetaInfo);
+        Result.TrimExcess;
+      end;
+    end;
+  finally
+    FreeAndNil(xFDMetaInfo);
+  end;
+end;
+
+procedure TTableMetadata.PopulateMetadata(AFDMetaInfo: TFDMetaInfoQuery;
+  ATTableMetadata: TTableMetadata);
+begin
+  ATTableMetadata.Name  := AFDMetaInfo.FieldByName(ATTableMetadata.FieldName).AsString;
+  ATTableMetadata.TType := AFDMetaInfo.FieldByName(ATTableMetadata.FieldName).AsString;
+end;
+
+end.

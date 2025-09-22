@@ -1,0 +1,33 @@
+unit SrLiteORM.SQL.DDL;
+
+interface
+
+uses
+  FireDAC.Comp.Client, SrLiteORM.Interfaces;
+
+type
+  TDDLSrLiteORM<T: class, constructor> = class(TInterfacedObject, IDDL<T>)
+  private
+    [Weak] FConnection: TFDConnection;
+  public
+    class function New(const AConnection: TFDConnection): IDDL<T>;
+    constructor Create(const AConnection: TFDConnection);
+
+
+  end;
+
+implementation
+
+{ TDDLSrLiteORM<T> }
+
+class function TDDLSrLiteORM<T>.New(const AConnection: TFDConnection): IDDL<T>;
+begin
+  Result := Self.Create(AConnection);
+end;
+
+constructor TDDLSrLiteORM<T>.Create(const AConnection: TFDConnection);
+begin
+  FConnection := AConnection;
+end;
+
+end.

@@ -1,0 +1,40 @@
+unit Controller.SrBindORM;
+
+interface
+
+uses
+  SrLiteORM.Interfaces;
+
+type
+  TControllerBindORM<C, T: class, constructor> = class(TInterfacedObject, IControllerBindORM<C, T>)
+  private
+    FComp : C;
+    FClass: T;
+  public
+    class function New(AComponent: C; AClass: T): IControllerBindORM<C, T>;
+    constructor Create(AComponent: C; AClass: T);
+
+    function Bind: IBindRTTI<C, T>;
+  end;
+
+implementation
+
+{ TControllerBindORM<C, T> }
+
+class function TControllerBindORM<C, T>.New(AComponent: C; AClass: T): IControllerBindORM<C, T>;
+begin
+  Result := Self.Create(AComponent, AClass);
+end;
+
+constructor TControllerBindORM<C, T>.Create(AComponent: C; AClass: T);
+begin
+  FComp := AComponent;
+  FClass:= AClass;
+end;
+
+function TControllerBindORM<C, T>.Bind: IBindRTTI<C, T>;
+begin
+  //
+end;
+
+end.

@@ -1,0 +1,34 @@
+unit SrORM.DB.Factory;
+
+interface
+
+uses
+  SrORM.DB.Interfaces;
+
+type
+  TFactorySrORMDB = class sealed(TInterfacedObject, IFactorySrORMDB)
+  public
+    class function New: IFactorySrORMDB;
+
+    function GetInstance(const ADriveName: string): ISrORMDB;
+  end;
+
+implementation
+
+uses
+  SrORM.DB.SQLite;
+
+{ TFactorySrORMDB }
+
+class function TFactorySrORMDB.New: IFactorySrORMDB;
+begin
+  Result := Self.Create;
+end;
+
+function TFactorySrORMDB.GetInstance(const ADriveName: string): ISrORMDB;
+begin
+  if ADriveName = 'SQLite' then
+    Result := TSrORMSQlite.New;
+end;
+
+end.

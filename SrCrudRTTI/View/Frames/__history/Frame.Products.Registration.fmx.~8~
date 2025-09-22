@@ -1,0 +1,159 @@
+inherited frProductsRegistration: TfrProductsRegistration
+  inherited tbcMain: TTabControl
+    Sizes = (
+      1104s
+      615s
+      1104s
+      615s)
+    inherited tbiSearch: TTabItem
+      ExplicitSize.cx = 8.000000000000000000
+      ExplicitSize.cy = 8.000000000000000000
+      inherited layListView: TLayout
+        inherited reclistview: TRectangle
+          inherited ListView: TListView
+            ItemAppearanceObjects.ItemObjects.ObjectsCollection = <
+              item
+                AppearanceObjectName = 'lsaEdit'
+                AppearanceClassName = 'TAccessoryObjectAppearance'
+                Appearance.AccessoryType = Detail
+                Appearance.Width = 25.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.Align = Trailing
+                Appearance.PlaceOffset.X = -32.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'liDelete'
+                AppearanceClassName = 'TImageObjectAppearance'
+                Appearance.Width = 25.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.Align = Trailing
+              end
+              item
+                AppearanceObjectName = 'lscDescription'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.TextAlign = Leading
+                Appearance.Width = 639.000000000000000000
+                Appearance.Height = 30.000000000000000000
+              end
+              item
+                AppearanceObjectName = 'lscValue'
+                AppearanceClassName = 'TTextObjectAppearance'
+                Appearance.Font.Size = 15.000000000000000000
+                Appearance.TextAlign = Trailing
+                Appearance.Width = 137.000000000000000000
+                Appearance.Height = 30.000000000000000000
+                Appearance.PlaceOffset.X = 854.000000000000000000
+              end>
+          end
+        end
+        inherited recTitles: TRectangle
+          inherited lblTitleLv: TLabel
+            Size.Width = 313.000000000000000000
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            Text = 'Descri'#231#227'o'
+            TabOrder = 1
+          end
+          object lblTitleLvValue: TLabel
+            StyledSettings = [Family]
+            Position.X = 984.000000000000000000
+            Size.Width = 19.000000000000000000
+            Size.Height = 27.000000000000000000
+            Size.PlatformDefault = False
+            TextSettings.Font.StyleExt = {00070000000000000004000000}
+            TextSettings.FontColor = claWhitesmoke
+            TextSettings.HorzAlign = Trailing
+            Text = 'R$'
+            TabOrder = 0
+          end
+        end
+      end
+    end
+    inherited tbiRegistration: TTabItem
+      ExplicitSize.cx = 8.000000000000000000
+      ExplicitSize.cy = 8.000000000000000000
+      inherited layMainRegistration: TLayout
+        object layEditsTop: TLayout
+          Align = MostTop
+          Size.Width = 1094.000000000000000000
+          Size.Height = 50.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 0
+          object layFrDescription: TLayout
+            Align = MostLeft
+            Size.Width = 489.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 0
+            inline frEdtDescription: TFrEdit
+              Align = Client
+              Size.Width = 489.000000000000000000
+              Size.Height = 50.000000000000000000
+              Size.PlatformDefault = False
+              TabStop = False
+              TabOrder = 1
+              inherited layMainEdit: TLayout
+                Size.Width = 489.000000000000000000
+                Size.Height = 50.000000000000000000
+                inherited recEdit: TRectangle
+                  Size.Width = 484.000000000000000000
+                  Size.Height = 30.000000000000000000
+                  inherited edt: TEdit
+                    Size.Width = 484.000000000000000000
+                    Size.Height = 30.000000000000000000
+                  end
+                end
+                inherited sklblTitle: TSkLabel
+                  Size.Width = 484.000000000000000000
+                  Words = <
+                    item
+                      Text = 'Descri'#231#227'o'
+                    end>
+                end
+              end
+            end
+          end
+          object layFrValue: TLayout
+            Align = Left
+            Margins.Left = 5.000000000000000000
+            Position.X = 494.000000000000000000
+            Size.Width = 200.000000000000000000
+            Size.Height = 50.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 1
+            inline frEdtValue: TFrEdit
+              Align = Client
+              Size.Width = 200.000000000000000000
+              Size.Height = 50.000000000000000000
+              Size.PlatformDefault = False
+              TabStop = False
+              TabOrder = 2
+              inherited layMainEdit: TLayout
+                Size.Width = 200.000000000000000000
+                Size.Height = 50.000000000000000000
+                inherited recEdit: TRectangle
+                  Size.Width = 195.000000000000000000
+                  Size.Height = 30.000000000000000000
+                  inherited edt: TEdit
+                    TextSettings.HorzAlign = Trailing
+                    Size.Width = 195.000000000000000000
+                    Size.Height = 30.000000000000000000
+                    OnTyping = frEdtValueedtTyping
+                  end
+                end
+                inherited sklblTitle: TSkLabel
+                  Size.Width = 195.000000000000000000
+                  TextSettings.HorzAlign = Trailing
+                  Words = <
+                    item
+                      Text = 'Valor'
+                    end>
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end

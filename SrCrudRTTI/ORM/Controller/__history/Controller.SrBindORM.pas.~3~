@@ -1,0 +1,26 @@
+unit Controller.SrBindORM;
+
+interface
+
+uses
+  SrLiteORM.Interfaces;
+
+type
+  TControllerSrBindORM<T, U: class> = class(TInterfacedObject, IControllerSrBindORM<T>)
+  private
+    FForm : T;
+    FClass: U;
+  public
+    class function New: IControllerSrBindORM<T>;
+  end;
+
+implementation
+
+{ TControllerSrBindORM<T> }
+
+class function TControllerSrBindORM<T, U>.New: IControllerSrBindORM<T>;
+begin
+  Result := Self.Create;
+end;
+
+end.

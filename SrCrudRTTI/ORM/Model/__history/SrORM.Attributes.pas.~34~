@@ -1,0 +1,97 @@
+unit SrORM.Attributes;
+
+interface
+
+type
+  TTable = class(TCustomAttribute)
+  private
+    FName: string;
+    FDefaultNameFields: Boolean;
+  public
+    property Name: string read FName write FName;
+    property DefaultNameFields: Boolean read FDefaultNameFields write FDefaultNameFields;
+
+    constructor Create(AName: string; ADefaultNameFields: Boolean = False);
+  end;
+
+  TVariantValue = class(TCustomAttribute)
+  private
+    FValue: Variant;
+  public
+    property Value: Variant read FValue write FValue;
+
+    constructor Create(AValue: Variant);
+  end;
+
+  TField = class(TCustomAttribute)
+  private
+    FName: string;
+    FSize: TVariantValue;
+    FDefault: TVariantValue;
+  public
+    property Name: string                read FName    write FName;
+    property DefaultValue: TVariantValue read FDefault write FDefault;
+
+    constructor Create(AName: string; ADefaultValue: TVariantValue = nil);
+  end;
+
+  PK = class(TCustomAttribute)
+  end;
+
+  FK = class(TCustomAttribute)
+  private
+    FTable: string;
+    FField: string;
+    FDefault: TVariantValue;
+  public
+    property Table: string               read FTable   write FTable;
+    property Field: string               read FField   write FField;
+    property DefaultValue: TVariantValue read FDefault write FDefault;
+
+    constructor Create(ATable, AField: string; ADefaultValue: TVariantValue = nil);
+  end;
+
+  AutoInc = class(TCustomAttribute)
+  end;
+
+  NotNull = class(TCustomAttribute)
+  end;
+
+  Ignore = class(TCustomAttribute)
+  end;
+
+implementation
+
+{ TTableName }
+
+constructor TTable.Create(AName: string; ADefaultNameFields: Boolean);
+begin
+  FName             := AName;
+  FDefaultNameFields:= ADefaultNameFields;
+end;
+
+{ TField }
+
+constructor TField.Create(AName: string; ADefaultValue: TVariantValue);
+begin
+  FName         := AName;
+  FDefault := ADefaultValue;
+end;
+
+{ FK }
+
+constructor FK.Create(ATable, AField: string; ADefaultValue: TVariantValue);
+begin
+  FTable        := ATable;
+  FField        := AField;
+  FDefault := ADefaultValue;
+end;
+
+{ TDefaultValue }
+
+constructor TVariantValue.Create(AValue: Variant);
+begin
+  FValue := AValue;
+end;
+
+end.

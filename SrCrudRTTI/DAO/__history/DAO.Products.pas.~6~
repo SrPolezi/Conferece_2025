@@ -1,0 +1,55 @@
+unit DAO.Products;
+
+interface
+
+uses
+  DTO.Product, Model.Product, SrliteORM.Interfaces;
+
+type
+  TProductsDAO = class
+  private
+    FTable: TProductTable;
+    FDAO  : IControllerSrLiteORM<TProductTable>;
+  public
+    constructor Create(AProduct: TProduct);
+
+    function ProductAlreadyExists: Boolean;
+  end;
+
+implementation
+
+uses DmConection, Controller.SrLiteORM, System.Generics.Collections,
+  System.SysUtils;
+
+{ TProductsDAO }
+
+constructor TProductsDAO.Create(AProduct: TProduct);
+begin
+  FDAO   := TControllerSrLiteORM<TProductTable>.New(DmConn.FdConn);
+  FTable := TProductTable.Create;
+
+  FTable.Assign(AProduct);
+end;
+
+function TProductsDAO.ProductAlreadyExists: Boolean;
+var xList: TObjectList<TProductTable>;
+begin
+  Result := False;
+
+  xList := FDAO.SQL
+               .DML
+               .Select
+               .Where(Format('Description = %s', [FTable.Description]))
+               .OrderBy('Id')
+               .EndList;
+  try
+      Result    := xList.First.Id > 0;
+
+      if Result then
+          FTable.Id := xList.First.Id;
+  finally
+      FreeAndNil(xList);
+  end;
+end;
+
+end.

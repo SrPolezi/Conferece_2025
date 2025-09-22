@@ -1,0 +1,109 @@
+unit Frame.Edit;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
+  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, FMX.Objects,
+  FMX.Controls.Presentation, FMX.Layouts, FMX.Edit, System.Skia, FMX.Skia, FMX.MultiView,
+  FMX.Effects;
+
+type
+  TFrEdit = class(TFrame)
+    layMainEdit: TLayout;
+    recEdit: TRectangle;
+    edt: TEdit;
+    sklblTitle: TSkLabel;
+    glwError: TGlowEffect;
+    sklblErrorMessage: TSkLabel;
+    procedure edtEnter(Sender: TObject);
+    procedure edtKeyUp(Sender: TObject; var Key: Word; var KeyChar: WideChar; Shift: TShiftState);
+  private
+    { Private declarations }
+    FError: string;
+
+    function GetText: string;
+    function GetMoney: Currency;
+
+    procedure SetText(const Value: string);
+    procedure SetMoney(const Value: Currency);
+    procedure SetError(const Value: string);
+
+    procedure VisualEditControlError(ATurnOn: Boolean);
+  public
+    { Public declarations }
+
+    procedure ApplyMask(const AValue: Currency; AFormat: string = 'R$#,##0.00');
+
+    property Text: string read GetText write SetText;
+    property Money: Currency read GetMoney write SetMoney;
+    property Error: string write SetError;
+  end;
+
+implementation
+
+uses Model.Helper.FormatOptions;
+
+{$R *.fmx}
+
+{ TFrEdit }
+
+function TFrEdit.GetText: string;
+begin
+  Result := edt.Text;
+end;
+
+procedure TFrEdit.edtEnter(Sender: TObject);
+begin
+  SetError(EmptyStr);
+end;
+
+procedure TFrEdit.edtKeyUp(Sender: TObject; var Key: Word; var KeyChar: WideChar;
+  Shift: TShiftState);
+begin
+  if not FError.IsEmpty then
+    SetError(EmptyStr);
+end;
+
+function TFrEdit.GetMoney: Currency;
+begin
+  Result := StrToCurrDef(edt.Text.Replace('R$', EmptyStr).Replace('.', EmptyStr), 0);
+end;
+
+procedure TFrEdit.SetMoney(const Value: Currency);
+begin
+  edt.Text := Value.ToString;
+  edt.FormatMoney;
+end;
+
+procedure TFrEdit.SetText(const Value: string);
+begin
+  edt.Text := Value;
+end;
+
+procedure TFrEdit.SetError(const Value: string);
+begin
+  FError := Value;
+
+  VisualEditControlError(not Value.IsEmpty);
+
+  sklblErrorMessage.Visible := not Value.IsEmpty;
+  sklblErrorMessage.Text    := Value;
+end;
+
+procedure TFrEdit.ApplyMask(const AValue: Currency; AFormat: string);
+begin
+  edt.Text := FormatFloat(AFormat, AValue);
+end;
+
+procedure TFrEdit.VisualEditControlError(ATurnOn: Boolean);
+begin
+  glwError.Enabled := ATurnOn;
+
+  if ATurnOn then
+    recEdit.Stroke.Color := TAlphaColors.Red
+  else
+    recEdit.Stroke.Color := $FF353535;
+end;
+
+end.

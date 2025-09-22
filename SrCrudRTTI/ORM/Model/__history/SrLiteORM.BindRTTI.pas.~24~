@@ -1,0 +1,170 @@
+unit SrLiteORM.BindRTTI;
+
+interface
+{$M+}
+uses
+  SrLiteORM.Interfaces, System.Generics.Collections;
+
+type
+  TBindRTTI<C, T: class, constructor> = class(TInterfacedObject, IBindRTTI<C, T>)
+  private
+    FComp : C;
+    FClass: T;
+
+    FAttributesDataFromComponent: TDictionary<string, IBindData>;
+    FAttributesDataFromClass    : TDictionary<string, IBindData>;
+
+    procedure GetAttributesData;
+    procedure GetAttributesFromComp;
+    procedure GetAttributesFromClass;
+
+  public
+    class function New(AComponent: C; AClass: T): IBindRTTI<C, T>;
+    constructor Create(AComponent: C; AClass: T);
+
+    function ById(AId: Integer): IBindRTTI<C, T>;
+    function ByObj(AObj: T): IBindRTTI<C, T>;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, System.Rtti, SrLiteORM.Attributes, SrLiteORM.Data;
+
+{ TBindRTTI<C, T> }
+
+class function TBindRTTI<C, T>.New(AComponent: C; AClass: T): IBindRTTI<C, T>;
+begin
+  Result := Self.Create(AComponent, AClass);
+end;
+
+constructor TBindRTTI<C, T>.Create(AComponent: C; AClass: T);
+begin
+  FComp := AComponent;
+  FClass:= AClass;
+
+  FAttributesDataFromComponent := TDictionary<string, IBindData>.Create;
+  FAttributesDataFromClass     := TDictionary<string, IBindData>.Create;
+end;
+
+procedure TBindRTTI<C, T>.GetAttributesData;
+begin
+  GetAttributesFromComp;
+  GetAttributesFromClass;
+end;
+
+procedure TBindRTTI<C, T>.GetAttributesFromClass;
+var xData: IBindData;
+    xTable: ITableData;
+    xProp: TRttiProperty;
+    xAttribute: TCustomAttribute;
+    xIgnore   : Boolean;
+begin
+  try
+      var xContext: TRttiContext;
+      var xType   := xContext.GetType(TypeInfo(T));
+
+      xTable := TTableData.New;
+
+      for xProp in xType.GetProperties do
+      begin
+          if Assigned(xProp) then
+          begin
+              var xAttributes := xProp.GetAttributes;
+
+              if Length(xAttributes) > 0 then
+              begin
+                  xData  := TBindData.New;
+                  for xAttribute in xAttributes do
+                  begin
+                      If xAttribute is Ignore then
+                      begin
+                          xIgnore := True;
+                          Break;
+                      end;
+
+                      if xAttribute is TTable then
+                      begin
+                          xTable.Name         := TTable(xAttribute).Name;
+                          xTable.DefaultFields:= TTable(xAttribute).DefaultFields;
+                      end
+                      else
+                      begin
+                          if (xAttribute is TField) or ((xTable.DefaultFields) and (xData.Name.IsEmpty)) then
+                          begin
+                              if xTable.DefaultFields then
+                                  xData.Name := xProp.Name
+                              else
+                                  xData.Name := TField(xAttribute).Name;
+
+                              FAttributesDataFromClass.AddOrSetValue(xData.Name, xData);
+                          end;
+                      end;
+                  end;
+              end
+              else
+              if xTable.DefaultFields then
+              begin
+                  xData := TBindData.New;
+
+                  xData.Name := xProp.Name;
+
+                  FAttributesDataFromClass.AddOrSetValue(xData.Name, xData);
+              end;
+          end;
+      end;
+  except on E: Exception do
+      raise;
+  end;
+end;
+
+procedure TBindRTTI<C, T>.GetAttributesFromComp;
+var xData: IBindData;
+    xProp: TRttiProperty;
+    xAttribute: TCustomAttribute;
+begin
+  try
+      var xContext: TRttiContext;
+      var xType   := xContext.GetType(TypeInfo(T));
+
+      for xProp in xType.GetProperties do
+      begin
+          if Assigned(xProp) then
+          begin
+              var xAttributes := xProp.GetAttributes;
+
+              if Length(xAttributes) > 0 then
+              begin
+                  xData  := TBindData.New;
+                  for xAttribute in xAttributes do
+                  begin
+                      if (xAttribute is TBindField) or (xAttribute is TBindFieldFrame) then
+                      begin
+                          xData.Name := TField(xAttribute).Name;
+
+                          FAttributesDataFromClass.AddOrSetValue(xData.Name, xData);
+                      end;
+                  end;
+              end;
+          end;
+      end;
+  except on E: Exception do
+      raise;
+  end;
+end;
+
+function TBindRTTI<C, T>.ById(AId: Integer): IBindRTTI<C, T>;
+begin
+
+
+  Result := Self;
+end;
+
+function TBindRTTI<C, T>.ByObj(AObj: T): IBindRTTI<C, T>;
+begin
+  GetAttributesData;
+
+  Result := Self;
+end;
+
+end.

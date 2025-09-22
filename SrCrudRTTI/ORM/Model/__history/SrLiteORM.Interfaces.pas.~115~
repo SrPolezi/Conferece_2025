@@ -1,0 +1,178 @@
+unit SrLiteORM.Interfaces;
+
+interface
+
+uses
+  FireDAC.Comp.Client, System.Generics.Collections;
+
+type
+  ISQLTable<T: class> = interface
+    ['{66840727-785A-4CF7-83DA-63AE43CF9F11}']
+    function CreateTable: ISQLTable<T>;
+    function Drop: ISQLTable<T>;
+  end;
+
+  ISQLAlter<T: class> = interface
+    ['{4AC0DD3B-944E-4E10-9A01-C1ACA2E717F3}']
+    function AddColumn(AField: string; AType: TTypeKind): ISQLAlter<T>;
+    function DropColumn(AField: string): ISQLAlter<T>;
+  end;
+
+  IDDL<T: class> = interface
+    ['{D40E708D-ACAC-467E-93D0-484B8FA7B5C3}']
+    function Table: ISQLTable<T>;
+    function Alter: ISQLAlter<T>;
+  end;
+
+  IWrapCollection<U> = interface
+    ['{856192C7-8F0C-432C-8451-A06B27D364FB}']
+    function GetCollection: U;
+
+    function Clear: IWrapCollection<U>;
+    function WrapCollection(ACollection: U): IWrapCollection<U>;
+
+    property Collection: U read GetCollection;
+  end;
+
+  IDML<T: class> = interface
+    ['{C1ACF6A1-5094-4E62-8C38-86C3BC172618}']
+
+    function Select: IDML<T>;
+    function Delete: IDML<T>; overload;
+
+    function Fields(const AFields: string = ''): IDML<T>;
+    function Join(const AJoin: string): IDML<T>;
+    function Where(const AWhere: string): IDML<T>;
+    function OrderBy(const AOrderBy: string): IDML<T>;
+
+    function &EndList: TObjectList<T>;
+    procedure &End(AList: TObjectList<T>); overload;
+    procedure &End; overload;
+
+    procedure Dictionary(ADict: TObject);
+    procedure ObjectList(AObjList: TObject);
+
+    function Insert(AObj: T): IDML<T>;
+    function Update(AObj: T): IDML<T>;
+    function Delete(AObj: T): IDML<T>; overload;
+  end;
+
+  ISQL<T: class> = interface
+    ['{3C9D843C-9B79-400F-AAB6-DF05D516AD30}']
+    function DDL: IDDL<T>;
+    function DML: IDML<T>;
+  end;
+
+  IControllerSrLiteORM<T: class> = interface
+    ['{42C4E98A-29D8-4B65-B2D8-52FAB7E2BB10}']
+    function SQL: ISQL<T>;
+  end;
+
+  IDAO<T: class> = interface
+    ['{11E4C87F-BE23-42C1-9C2E-5AA1258E2573}']
+    function CreateTable: IDAO<T>;
+    function Drop: IDAO<T>;
+
+    function AddColumn(AField: string; AType: TTypeKind): IDAO<T>;
+    function DropColumn(AField: string): IDAO<T>;
+
+    function Select(const ASQL: string; AList: TObjectList<T> = nil): TObjectList<T>;
+    function Delete(const ASQL: string): TObjectList<T>; overload;
+
+    procedure Insert(AObj: T);
+    procedure Update(AObj: T);
+    procedure Delete(AObj: T); overload;
+  end;
+
+  ITableData = interface
+    ['{3BB28350-6B29-49E9-B709-4AEE55868C01}']
+    function GetName: string;
+    function GetDefaultFields: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetDefaultFields(const Value: Boolean);
+
+    property Name         : string  read GetName          write SetName;
+    property DefaultFields: Boolean read GetDefaultFields write SetDefaultFields;
+  end;
+
+  IFKData = interface
+    ['{D3D8FFEF-3FEF-4266-8550-6CF86709FF91}']
+    function GetTableName: string;
+    function GetField: string;
+
+    procedure SetTableName(const Value: string);
+    procedure SetField(const Value: string);
+
+    property TableName: string read GetTableName write SetTableName;
+    property Field    : string read GetField     write SetField;
+  end;
+
+  IFieldData = interface
+    ['{F9E95C87-57CA-4738-85C1-9BC2AF737E0C}']
+    function GetName: string;
+    function GetTType: TTypeKind;
+    function GetPK: Boolean;
+    function GetFK: IFKData;
+    function GetAutoInc: Boolean;
+    function GetNotNull: Boolean;
+    function GetIgnore: Boolean;
+
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: TTypeKind);
+    procedure SetPK(const Value: Boolean);
+    procedure SetFK(const Value: IFKData);
+    procedure SetAutoInc(const Value: Boolean);
+    procedure SetNotNull(const Value: Boolean);
+    procedure SetIgnore(const Value: Boolean);
+
+    property Name   : string    read GetName    write SetName;
+    property TType  : TTypeKind read GetTType   write SetTType;
+    property PK     : Boolean   read GetPK      write SetPK;
+    property FK     : IFKData   read GetFK      write SetFK;
+    property AutoInc: Boolean   read GetAutoInc write SetAutoInc;
+    property NotNull: Boolean   read GetNotNull write SetNotNull;
+    property Ignore : Boolean   read GetIgnore  write SetIgnore;
+  end;
+
+  IPragmaTableData = interface
+    ['{900905A3-D05E-4FC5-8268-001E19380F0F}']
+    function GetCid: Integer;
+    function GetName: string;
+    function GetTType: string;
+    function GetNotNull: Boolean;
+    function Getdflt_value: Double;
+    function GetPK: Integer;
+
+    procedure SetCid(const Value: Integer);
+    procedure SetName(const Value: string);
+    procedure SetTType(const Value: string);
+    procedure SetNotNull(const Value: Boolean);
+    procedure Setdflt_value(const Value: Double);
+    procedure SetPK(const Value: Integer);
+
+    property Cid       : Integer read GetCid        write SetCid;
+    property Name      : string  read GetName       write SetName;
+    property TType     : string  read GetTType      write SetTType;
+    property NotNull   : Boolean read GetNotNull    write SetNotNull;
+    property dflt_value: Double  read Getdflt_value write Setdflt_value;
+    property PK        : Integer read GetPK         write SetPK;
+  end;
+
+  IBindRTTI<C, T: class> = interface
+    ['{03EB6569-0109-4259-8686-366E0FC87891}']
+
+    function ById(AId: Integer): IBindRTTI<C, T>;
+  end;
+
+  IControllerBindORM<C, T: class> = interface
+    ['{1784768E-7FBD-424F-9AC0-DAD2C0076A43}']
+
+    function Bind: IBindRTTI<C, T>;
+  end;
+
+
+
+implementation
+
+end.

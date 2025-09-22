@@ -1,0 +1,119 @@
+object FrOptionsTable: TFrOptionsTable
+  Left = 0
+  Top = 0
+  ClientHeight = 68
+  ClientWidth = 442
+  Transparency = True
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnKeyUp = FormKeyUp
+  DesignerMasterStyle = 0
+  object recBg: TRectangle
+    Align = Center
+    Anchors = [akLeft, akTop, akRight, akBottom]
+    Fill.Color = claWhitesmoke
+    Size.Width = 428.000000000000000000
+    Size.Height = 57.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Kind = None
+    XRadius = 20.000000000000000000
+    YRadius = 20.000000000000000000
+    object shBg: TShadowEffect
+      Distance = 3.000000000000000000
+      Direction = 45.000000000000000000
+      Softness = 0.300000011920929000
+      Opacity = 0.600000023841857900
+      ShadowColor = claBlack
+    end
+    object layBtnConsultOrders: TLayout
+      Align = MostLeft
+      Size.Width = 217.000000000000000000
+      Size.Height = 57.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      object recBtnConsultOrder: TRectangle
+        Align = Center
+        Anchors = [akLeft, akTop, akRight, akBottom]
+        Fill.Kind = None
+        Size.Width = 181.000000000000000000
+        Size.Height = 32.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFF4C4C4C
+        Stroke.Thickness = 1.200000047683716000
+        XRadius = 18.000000000000000000
+        YRadius = 18.000000000000000000
+        OnClick = recBtnConsultOrderClick
+        object sklblTitleBtnConsultOrders: TSkLabel
+          Align = Center
+          Anchors = [akLeft, akTop, akRight, akBottom]
+          Locked = True
+          Size.Width = 141.130004882812500000
+          Size.Height = 19.000000000000000000
+          Size.PlatformDefault = False
+          StyledSettings = [Family, Size]
+          TextSettings.Font.Weight = Bold
+          TextSettings.FontColor = xFF4C4C4C
+          Words = <
+            item
+              Text = 'F2 - Consultar Pedido'
+            end>
+        end
+        object shBtnConsult: TShadowEffect
+          Distance = 3.000000000000000000
+          Direction = 45.000000000000000000
+          Softness = 0.300000011920929000
+          Opacity = 0.600000023841857900
+          ShadowColor = claBlack
+          Trigger = 'IsMouseOver=true'
+          Enabled = False
+        end
+      end
+    end
+    object layAddNewItemToOrder: TLayout
+      Align = MostRight
+      Position.X = 216.000000000000000000
+      Size.Width = 212.000000000000000000
+      Size.Height = 57.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 1
+      object recBtnAddNewItemToOrder: TRectangle
+        Align = Center
+        Anchors = [akLeft, akTop, akRight, akBottom]
+        Fill.Kind = None
+        Size.Width = 181.000000000000000000
+        Size.Height = 32.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFF4C4C4C
+        Stroke.Thickness = 1.200000047683716000
+        XRadius = 16.000000000000000000
+        YRadius = 16.000000000000000000
+        OnClick = recBtnAddNewItemToOrderClick
+        object sklblTitleBtnAddNewItemToOrder: TSkLabel
+          Align = Center
+          Anchors = [akLeft, akTop, akRight, akBottom]
+          Locked = True
+          Size.Width = 126.129997253418000000
+          Size.Height = 19.000000000000000000
+          Size.PlatformDefault = False
+          StyledSettings = [Family, Size]
+          TextSettings.Font.Weight = Bold
+          TextSettings.FontColor = xFF4C4C4C
+          Words = <
+            item
+              Text = 'F3 - Adicionar Item'
+            end>
+        end
+        object shBtnAddNewItemToOrder: TShadowEffect
+          Distance = 3.000000000000000000
+          Direction = 45.000000000000000000
+          Softness = 0.300000011920929000
+          Opacity = 0.600000023841857900
+          ShadowColor = claBlack
+          Trigger = 'IsMouseOver=true'
+          Enabled = False
+        end
+      end
+    end
+  end
+end

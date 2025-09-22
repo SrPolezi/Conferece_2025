@@ -1,0 +1,47 @@
+object Frame1: TFrame1
+  Align = Client
+  Size.Width = 1104.000000000000000000
+  Size.Height = 615.000000000000000000
+  Size.PlatformDefault = False
+  object layGrid: TLayout
+    Align = Client
+    Size.Width = 824.000000000000000000
+    Size.Height = 615.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+  end
+  object layInfoTable: TLayout
+    Align = MostRight
+    Position.X = 824.000000000000000000
+    Size.Width = 280.000000000000000000
+    Size.Height = 615.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object recInfoTable: TRectangle
+      Align = Center
+      Fill.Color = claWhite
+      Size.Width = 268.000000000000000000
+      Size.Height = 597.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF4C4C4C
+      Stroke.Thickness = 1.500000000000000000
+      XRadius = 25.000000000000000000
+      YRadius = 25.000000000000000000
+      object txtInfoTable: TText
+        Align = Client
+        Locked = True
+        Margins.Left = 10.000000000000000000
+        Margins.Top = 10.000000000000000000
+        Margins.Right = 10.000000000000000000
+        Margins.Bottom = 10.000000000000000000
+        Size.Width = 248.000000000000000000
+        Size.Height = 577.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Info. tables'
+        TextSettings.FontColor = xFF4C4C4C
+        TextSettings.HorzAlign = Leading
+        TextSettings.VertAlign = Leading
+      end
+    end
+  end
+end

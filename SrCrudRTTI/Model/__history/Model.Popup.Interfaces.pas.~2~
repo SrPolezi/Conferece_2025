@@ -1,0 +1,13 @@
+unit Model.Popup.Interfaces;
+
+interface
+
+type
+  IObserverPopup = interface
+    ['{0C1453D9-6FE9-4359-9608-B66C1DA58536}']
+    procedure FreePopup;
+  end;
+
+implementation
+
+end.

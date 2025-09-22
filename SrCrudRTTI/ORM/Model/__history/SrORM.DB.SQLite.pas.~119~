@@ -1,0 +1,227 @@
+unit SrORM.DB.SQLite;
+
+interface
+
+uses
+  SrORM.Data.Interfaces, System.Generics.Collections, SrORM.DB.Interfaces,
+  SrORM.Interfaces;
+
+type
+  TSrORMSQlite<T: class> = class sealed(TInterfacedObject, ISrORMDB<T>)
+  private
+    function GetPropertiesField(AFieldData: IFieldData): string;
+    function GetFksFields(ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+    function GetFields(AFieldsData: TList<IFieldData>): string;
+    function GetFieldsUpdate(AObj: T; AObserver: ISimpleObserver<T>; AFieldsData: TList<IFieldData>): string;
+    function GetValues(AObj: T; AObserver: ISimpleObserver<T>; AFieldsData: TList<IFieldData>): string;
+    function GetIndexPkField(AFieldsData: TList<IFieldData>): Integer;
+  public
+    class function New: ISrORMDB<T>;
+
+    function ReturnFieldDBType(ATypeKind: TTypeKind): string;
+
+    function SQLTableExists(ATableData: ITableData): string;
+    function SQLCreateTable(ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+    function SQLAlterTableAddColumn(ATableData: ITableData; AFieldData: IFieldData): string;
+    function SQLDropTable(ATableData: ITableData): string;
+    function SQLInsert(AObj: T; AObserver: ISimpleObserver<T>;
+      ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+    function SQLUpdate(AObj: T; AObserver: ISimpleObserver<T>;
+      ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+    function SQLDelete(AObj: T; AObserver: ISimpleObserver<T>;
+      ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, SrORM.DB.Consts, System.StrUtils;
+
+{ TSrORMSQlite }
+
+class function TSrORMSQlite<T>.New: ISrORMDB<T>;
+begin
+  Result := Self.Create;
+end;
+
+function TSrORMSQlite<T>.GetPropertiesField(AFieldData: IFieldData): string;
+begin
+  Result := EmptyStr;
+
+  if AFieldData.PK then
+    Result := cPK;
+
+  if AFieldData.AutoInc then
+    Result := Result + cAutoInc;
+
+  if AFieldData.NotNull then
+    Result := Result + cNotNull;
+end;
+
+function TSrORMSQlite<T>.GetFksFields(ATableData: ITableData;
+  AFieldsData: TList<IFieldData>): string;
+begin
+  Result := EmptyStr;
+
+  for var I := 0 to Pred(AFieldsData.Count) do
+  begin
+    if not AFieldsData[I].FK.TableName.IsEmpty then
+    begin
+      Result  := Result.Replace(cSeparator, ', ');
+      var xFk := Format(cFK, [AFieldsData[I].Name, AFieldsData[I].FK.TableName, AFieldsData[I].FK.Field]);
+      Result  := Result + xFk + cSeparator;
+    end;
+  end;
+end;
+
+function TSrORMSQlite<T>.GetFields(AFieldsData: TList<IFieldData>): string;
+begin
+  Result := EmptyStr;
+
+  for var xField in AFieldsData do
+  begin
+    if not xField.PK then
+    begin
+      Result := Result.Replace(cSeparator, ', ');
+      Result := Result + xField.Name + cSeparator;
+    end;
+  end;
+
+  Result := Result.Replace(cSeparator, EmptyStr);
+end;
+
+function TSrORMSQlite<T>.GetFieldsUpdate(AObj: T; AObserver: ISimpleObserver<T>;
+  AFieldsData: TList<IFieldData>): string;
+begin
+  Result := EmptyStr;
+
+  for var xField in AFieldsData do
+  begin
+    if not xField.PK then
+    begin
+      Result := Result.Replace(cSeparator, ', ');
+      Result := Result + xField.Name + cEQUALS + AObserver.GetPropValue(AObj, xField.Name) + cSeparator;
+    end;
+  end;
+
+  Result := Result.Replace(cSeparator, EmptyStr);
+end;
+
+function TSrORMSQlite<T>.GetValues(AObj: T; AObserver: ISimpleObserver<T>;
+  AFieldsData: TList<IFieldData>): string;
+begin
+  Result := EmptyStr;
+
+  for var xField in AFieldsData do
+  begin
+    if not xField.PK then
+    begin
+      Result := Result.Replace(cSeparator, ', ');
+      Result := Result + AObserver.GetPropValue(AObj, xField.Name) + cSeparator;
+    end;
+  end;
+
+  Result := Result.Replace(cSeparator, EmptyStr);
+end;
+
+function TSrORMSQlite<T>.GetIndexPkField(AFieldsData: TList<IFieldData>): Integer;
+begin
+  Result := -1;
+
+  for var xField in AFieldsData do
+  begin
+    if xField.PK then
+    begin
+      Result := AFieldsData.IndexOf(xField);
+      Exit;
+    end;
+  end;
+end;
+
+function TSrORMSQlite<T>.ReturnFieldDBType(ATypeKind: TTypeKind): string;
+begin
+  case ATypeKind of
+    tkInteger,
+    tkEnumeration, tkInt64: Result := ' INTEGER ';
+    tkFloat               : Result := ' REAL ';
+    tkString, tkLString,
+    tkWString, tkUString,
+    tkChar, tkWChar       : Result := ' TEXT ';
+  end;
+end;
+
+function TSrORMSQlite<T>.SQLTableExists(ATableData: ITableData): string;
+begin
+  Result := Format(cTABLEEXISTS, [ATableData.Name]);
+end;
+
+function TSrORMSQlite<T>.SQLCreateTable(ATableData: ITableData;
+  AFieldsData: TList<IFieldData>): string;
+var xSQL, xSQLFields, xPropField: string;
+begin
+  for var xField in AFieldsData do
+  begin
+    xSQLFields := xSQLFields.Replace(cSeparator, ', ');
+
+    xSQLFields := xSQLFields + xField.Name + ' ' + ReturnFieldDBType(xField.TType);
+    xPropField := GetPropertiesField(xField);
+    xSQLFields := Concat(xSQLFields, xPropField);
+
+    xSQLFields := Concat(xSQLFields, cSeparator);
+  end;
+
+  xSQLFields := Concat(xSQLFields, cSeparator);
+  xSQLFields := Concat(xSQLFields, GetFksFields(ATableData, AFieldsData));
+  xSQLFields := xSQLFields.Replace(cSeparator, EmptyStr);
+
+  xSQL       := Concat(xSQL, xSQLFields);
+
+  Result := Format(cCREATETABLE, [ATableData.Name, xSQL]);
+end;
+
+function TSrORMSQlite<T>.SQLAlterTableAddColumn(ATableData: ITableData;
+  AFieldData: IFieldData): string;
+begin
+  Result := Format(cADDCOLUMN, [ATableData.Name, AFieldData.Name, ReturnFieldDBType(AFieldData.TType)]);
+end;
+
+function TSrORMSQlite<T>.SQLDropTable(ATableData: ITableData): string;
+begin
+  Result := Format(cDROPTABLE_SQLITE, [ATableData.Name]);
+end;
+
+function TSrORMSQlite<T>.SQLInsert(AObj: T; AObserver: ISimpleObserver<T>;
+  ATableData: ITableData; AFieldsData: TList<IFieldData>): string;
+var xFields, xValues: string;
+begin
+  xFields := GetFields(AFieldsData);
+  xValues := GetValues(AObj, AObserver, AFieldsData);
+
+  Result := Format(cINSERT, [ATableData.Name, xFields, xValues]) ;
+end;
+
+function TSrORMSQlite<T>.SQLUpdate(AObj: T; AObserver: ISimpleObserver<T>; ATableData: ITableData;
+  AFieldsData: TList<IFieldData>): string;
+var xFieldsUpdate, xWhere: string;
+    xIndexPk: Integer;
+begin
+  xFieldsUpdate := GetFieldsUpdate(AObj, AObserver, AFieldsData);
+  xIndexPk      := GetIndexPkField(AFieldsData);
+
+  if xIndexPk < 0 then
+    raise Exception.Create('Não foi encontrada a PK da tabela ' + ATableData.Name);
+
+  xWhere := AFieldsData[xIndexPk].Name + cEQUALS + AObserver.GetPropValue(AObj, AFieldsData[xIndexPk].Name);
+
+  Result := Format(cUPDATEByPK, [ATableData.Name, xFieldsUpdate, xWhere]);
+end;
+
+function TSrORMSQlite<T>.SQLDelete(AObj: T; AObserver: ISimpleObserver<T>; ATableData: ITableData;
+  AFieldsData: TList<IFieldData>): string;
+var xWhere: string;
+    xIndexPk: Integer;
+begin
+  xIndexPk := GetIndexPkField(AFieldsData);
+end;
+
+end.

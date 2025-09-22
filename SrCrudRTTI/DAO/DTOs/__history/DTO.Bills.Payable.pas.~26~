@@ -1,0 +1,57 @@
+unit DTO.Bills.Payable;
+
+interface
+
+uses SrORM.Attributes;
+
+type
+  TDTOBillsPayable = class sealed
+  private
+    FId: Integer;
+    FDescription: string;
+    FValue: Currency;
+    FFixedExpense: Boolean;
+    FInstallments: Boolean;
+    FNumberOfInstallments: Integer;
+    FActualInstallment: Integer;
+    FInactive: Boolean;
+    FDateOfLastUpdate: TDateTime;
+  public
+    [TTable('BillsPayable', True)]
+
+    [TField('Id'), PK, AutoInc]
+    property Id: Integer                   read FId                   write FId;
+    [TField('Description', '75'), NotNull]
+    property Description: string           read FDescription          write FDescription;
+    [TField('Bill_Value', '15,2'), NotNull]
+    property Value: Currency               read FValue                write FValue;
+    [TField('FixedExpense'), NotNull]
+    property FixedExpense: Boolean         read FFixedExpense         write FFixedExpense;
+    property Installments: Boolean         read FInstallments         write FInstallments;
+    [TField('NumberOfInstallments')]
+    property NumberOfInstallments: Integer read FNumberOfInstallments write FNumberOfInstallments;
+    [TField('ActualInstallment')]
+    property ActualInstallment: Integer    read FActualInstallment    write FActualInstallment;
+    property Inactive: Boolean             read FInactive             write FInactive;
+    property DateOfLastUpdate: TDateTime   read FDateOfLastUpdate     write FDateOfLastUpdate;
+
+    procedure Assign(ABill: TDTOBillsPayable); overload;
+  end;
+
+implementation
+
+{ TDTOBillsPayable }
+
+procedure TDTOBillsPayable.Assign(ABill: TDTOBillsPayable);
+begin
+  FId                   := ABill.Id;
+  FDescription          := ABill.Description;
+  FValue                := ABill.Value;
+  FFixedExpense         := ABill.FixedExpense;
+  FInstallments         := ABill.Installments;
+  FNumberOfInstallments := ABill.NumberOfInstallments;
+  FActualInstallment    := ABill.ActualInstallment;
+  FInactive             := ABill.Inactive;
+end;
+
+end.
